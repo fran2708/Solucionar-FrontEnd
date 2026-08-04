@@ -11,18 +11,18 @@ export type PaymentBase = {
 	reservation_datetime: string | null;
 	notes: string | null;
 	gateway: PaymentGateway | null;
-	monto: number | null;
-	moneda: string;
-	comision: number | null;
-	neto: number | null;
+	amount: number | null;
+	currency: string;
+	commission: number | null;
+	net_amount: number | null;
 	external_reference: string | null;
 };
 
 export type Payment = PaymentBase & {
 	id: number;
-	estado: PaymentStatus;
-	creado_en: string | null;
-	actualizado_en: string | null;
+	status: PaymentStatus;
+	created_at: string | null;
+	updated_at: string | null;
 	transaction_id?: string | null;
 	transaction_status?: TransactionStatus | null;
 	gateway_response?: Record<string, unknown> | null;
@@ -33,10 +33,10 @@ export type CreatePaymentPayload = {
 	reservation_datetime: string;
 	gateway: PaymentGateway;
 	notes?: string;
-	monto?: number;
-	moneda?: string;
-	comision?: number;
-	neto?: number;
+	amount?: number;
+	currency?: string;
+	commission?: number;
+	net_amount?: number;
 };
 
 export type InitiateResponse = { payment_id: number; payment_url: string; external_reference: string };

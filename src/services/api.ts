@@ -7,6 +7,7 @@ export type ApiClient = {
   postJSON<T>(path: string, body: unknown): Promise<T>;
   putJSON<T>(path: string, body: unknown): Promise<T>;
   patchJSON<T>(path: string, body: unknown): Promise<T>;
+  deleteJSON<T>(path: string): Promise<T>;
   postForm<T>(path: string, data: Record<string, string>): Promise<T>;
 };
 
@@ -22,7 +23,7 @@ export function createApiClient(config: ApiClientConfig = {}): ApiClient {
   const tokenProvider = config.tokenProvider ?? getToken;
 
   async function request<T>(
-    method: "GET" | "POST" | "PUT" | "PATCH",
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     path: string,
     body?: BodyInit,
     extraHeaders: Record<string, string> = {},
@@ -51,6 +52,7 @@ export function createApiClient(config: ApiClientConfig = {}): ApiClient {
       request<T>("PUT", path, JSON.stringify(body), { "Content-Type": "application/json" }),
     patchJSON: <T>(path: string, body: unknown) =>
       request<T>("PATCH", path, JSON.stringify(body), { "Content-Type": "application/json" }),
+    deleteJSON: <T>(path: string) => request<T>("DELETE", path),
     postForm: <T>(path: string, data: Record<string, string>) =>
       request<T>("POST", path, new URLSearchParams(data), { "Content-Type": "application/x-www-form-urlencoded" }),
   };
@@ -62,6 +64,7 @@ export const getJSON = defaultApiClient.getJSON;
 export const postJSON = defaultApiClient.postJSON;
 export const putJSON = defaultApiClient.putJSON;
 export const patchJSON = defaultApiClient.patchJSON;
+export const deleteJSON = defaultApiClient.deleteJSON;
 export const postForm = defaultApiClient.postForm;
 
 // Session helpers keep existing behavior

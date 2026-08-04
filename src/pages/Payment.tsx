@@ -33,12 +33,12 @@ export default function Payment() {
     })();
   }, [pid]);
 
-  // support flow: /payments/new?service_id=..&reservation_datetime=..&monto=..
+  // support flow: /payments/new?service_id=..&reservation_datetime=..&amount=..
   const qs = new URLSearchParams(loc.search);
   const qServiceId = qs.get("service_id");
   const qReservationDatetime = qs.get("reservation_datetime");
-  const qMonto = qs.get("monto");
-  const qMoneda = qs.get("moneda") || "ARS";
+  const qAmount = qs.get("amount");
+  const qCurrency = qs.get("currency") || "ARS";
   const qNotes = qs.get("notes") ?? "";
 
   const reservationDate = useMemo(() => {
@@ -47,11 +47,11 @@ export default function Payment() {
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }, [qReservationDatetime]);
 
-  const qMontoNumber = useMemo(() => {
-    if (!qMonto) return undefined;
-    const parsed = Number(qMonto);
+  const qAmountNumber = useMemo(() => {
+    if (!qAmount) return undefined;
+    const parsed = Number(qAmount);
     return Number.isNaN(parsed) ? undefined : parsed;
-  }, [qMonto]);
+  }, [qAmount]);
 
   const formattedReservation = reservationDate
     ? reservationDate.toLocaleString("es-AR", { dateStyle: "full", timeStyle: "short" })
@@ -60,9 +60,9 @@ export default function Payment() {
   const reservationDatetimePayload = reservationDate ? reservationDate.toISOString() : null;
 
   const formattedAmount = useMemo(() => {
-    if (qMontoNumber === undefined) return "A convenir";
-    return `${qMontoNumber.toLocaleString("es-AR", { minimumFractionDigits: 0 })} ${qMoneda}`;
-  }, [qMoneda, qMontoNumber]);
+    if (qAmountNumber === undefined) return "A convenir";
+    return `${qAmountNumber.toLocaleString("es-AR", { minimumFractionDigits: 0 })} ${qCurrency}`;
+  }, [qCurrency, qAmountNumber]);
 
   const gatewayOptions: Array<{
     value: PaymentGateway;
@@ -103,9 +103,9 @@ export default function Payment() {
         reservation_datetime: reservationDatetimePayload,
         gateway,
       };
-      if (qMontoNumber !== undefined) {
-        payload.monto = qMontoNumber;
-        payload.moneda = qMoneda;
+      if (qAmountNumber !== undefined) {
+        payload.amount = qAmountNumber;
+        payload.currency = qCurrency;
       }
       if (qNotes.trim()) {
         payload.notes = qNotes.trim();
@@ -239,7 +239,7 @@ export default function Payment() {
     }
   };
 
-  const statusBadgeClass = `status-badge status-badge--${payment.estado ?? "default"}`;
+  const statusBadgeClass = `status-badge status-badge--${payment.status ?? "default"}`;
 
   return (
     <section className="section payment-page">
@@ -249,7 +249,7 @@ export default function Payment() {
             <p className="chip chip--muted">Estado del pago</p>
             <h1 className="payment-title">Seguimiento del pago #{payment.id}</h1>
             <div className="status-row">
-              <span className={statusBadgeClass}>{payment.estado}</span>
+              <span className={statusBadgeClass}>{payment.status}</span>
               {payment.reservation_id && (
                 <span className="muted-small">Reserva #{payment.reservation_id} creada</span>
               )}
@@ -264,7 +264,7 @@ export default function Payment() {
             <div>
               <span className="payment-summary__label">Monto</span>
               <strong className="payment-summary__value">
-                {payment.monto ? `${payment.monto.toLocaleString("es-AR")}` : "—"} {payment.moneda}
+                {payment.amount ? `${payment.amount.toLocaleString("es-AR")}` : "—"} {payment.currency}
               </strong>
             </div>
             <div>

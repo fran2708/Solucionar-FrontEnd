@@ -1,5 +1,8 @@
 import { BASE_URL } from "./api";
 import { getToken } from "./api";
+import type { GroupPublic } from "./groups";
+
+export type DocumentType = "DNI" | "PASAPORTE" | "CUIT" | "CUIL";
 
 export type UserProfile = {
   id: number;
@@ -9,7 +12,22 @@ export type UserProfile = {
   province?: string | null;
   city?: string | null;
   role: string;
+  tipo_documento?: DocumentType | null;
+  nro_documento?: string | null;
+  fecha_nacimiento?: string | null;
+  ultimo_acceso?: string | null;
+  motivo_bloqueo?: string | null;
+  groups?: GroupPublic[];
 };
+
+export function hasAction(profile: Pick<UserProfile, "groups"> | null | undefined, actionKey: string): boolean {
+  const [modulo, name] = actionKey.split(":", 2);
+  return Boolean(
+    profile?.groups?.some(
+      (group) => group.active && group.actions.some((action) => action.modulo === modulo && action.name === name),
+    ),
+  );
+}
 
 export async function getMyProfile(): Promise<UserProfile> {
   const token = getToken();
@@ -26,6 +44,9 @@ export type UserProfileUpdate = {
   phone?: string | null;
   province?: string | null;
   city?: string | null;
+  tipo_documento?: DocumentType | null;
+  nro_documento?: string | null;
+  fecha_nacimiento?: string | null;
 };
 
 export async function updateMyProfile(payload: UserProfileUpdate): Promise<UserProfile> {

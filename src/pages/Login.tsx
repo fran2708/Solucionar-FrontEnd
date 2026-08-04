@@ -1,6 +1,18 @@
 import { loginWithPassword } from "../services/auth";
 import { useState } from "react";
 
+function extractErrorDetail(message?: string): string | undefined {
+  if (!message) return undefined;
+  const jsonStart = message.indexOf("{");
+  if (jsonStart === -1) return message;
+  try {
+    const parsed = JSON.parse(message.slice(jsonStart));
+    return typeof parsed?.detail === "string" ? parsed.detail : message;
+  } catch {
+    return message;
+  }
+}
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,7 +27,7 @@ export default function Login() {
       location.assign("/");
     } catch (err: unknown) {
       const error = err as Error;
-      setErr(error?.message ?? "Error al ingresar");
+      setErr(extractErrorDetail(error?.message) ?? "Error al ingresar");
     } finally {
       setLoading(false);
     }

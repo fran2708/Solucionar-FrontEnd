@@ -231,8 +231,8 @@ export default function ServiceDetail() {
       reservation_datetime: reservationDatetime,
     });
     if (!svc.price_to_agree) {
-      searchParams.append("monto", String(svc.price));
-      searchParams.append("moneda", svc.currency);
+      searchParams.append("amount", String(svc.price));
+      searchParams.append("currency", svc.currency);
     }
     if (notes.trim()) {
       searchParams.append("notes", notes.trim());

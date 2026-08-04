@@ -1,4 +1,5 @@
 import { BASE_URL, postForm, postJSON, setToken, getToken, clearToken } from "./api";
+import type { DocumentType } from "./user";
 
 export type LoginResponse = {
   id: number;
@@ -28,6 +29,9 @@ export type RegisterInput = {
   phone?: string | null;
   province?: string | null;
   city?: string | null;
+  tipo_documento?: DocumentType | null;
+  nro_documento?: string | null;
+  fecha_nacimiento?: string | null;
 };
 
 export type UserPublic = { id: number; full_name: string; email: string; role: string };
@@ -40,6 +44,9 @@ export async function registerAndLogin(input: RegisterInput): Promise<UserPublic
     phone: input.phone ?? null,
     province: input.province ?? null,
     city: input.city ?? null,
+    tipo_documento: input.tipo_documento ?? null,
+    nro_documento: input.nro_documento ?? null,
+    fecha_nacimiento: input.fecha_nacimiento ?? null,
   });
   await loginWithPassword(input.email, input.password);
   return created;

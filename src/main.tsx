@@ -21,7 +21,12 @@ import Account from "./pages/Account";
 import MyBookings from './pages/MyBookings';
 import ProviderDashboard from "./pages/ProviderDashboard";
 import Protected from "./components/Protected";
+import AdminOnly from "./components/AdminOnly";
 import Payment from "./pages/Payment";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminGroups from "./pages/admin/AdminGroups";
+import { AuthProvider } from "./context/AuthContext";
+import { Navigate } from "react-router-dom";
 
 const router = createBrowserRouter([
   {
@@ -39,12 +44,30 @@ const router = createBrowserRouter([
   { path: "provider", element: <Protected />, children: [ { index: true, element: <ProviderDashboard /> } ] },
   { path: "payments/new", element: <Protected />, children: [ { index: true, element: <Payment /> } ] },
   { path: "payments/:id", element: <Protected />, children: [ { index: true, element: <Payment /> } ] },
+  {
+    path: "admin",
+    element: <Protected />,
+    children: [
+      {
+        element: <AdminOnly />,
+        children: [
+          { index: true, element: <Navigate to="users" replace /> },
+          { path: "users", element: <AdminUsers /> },
+          { path: "groups", element: <AdminGroups /> },
+        ],
+      },
+    ],
+  },
     ],
   },
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode><RouterProvider router={router} /></React.StrictMode>
+  <React.StrictMode>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
+  </React.StrictMode>
 );
 
 // Optional: load Crisp chat widget if website ID is provided

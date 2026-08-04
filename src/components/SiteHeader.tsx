@@ -1,12 +1,14 @@
 import { Link, useNavigate } from "react-router-dom";
-import { getToken, clearToken } from "../services/api";
+import { clearToken } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 export default function SiteHeader() {
   const nav = useNavigate();
-  const token = getToken();
+  const { profile, isAdmin, refresh } = useAuth();
 
   function onLogout() {
     clearToken();
+    refresh();
     nav("/");
   }
 
@@ -20,9 +22,10 @@ export default function SiteHeader() {
         <nav className="qf-nav__links">
           <Link to="/">Inicio</Link>
           <Link to="/services">Servicios</Link>
+          {isAdmin && <Link to="/admin">Admin</Link>}
         </nav>
         <div className="qf-nav__cta">
-          {!token ? (
+          {!profile ? (
             <>
               <Link className="btn btn--ghost" to="/register">Crear cuenta</Link>
               <Link className="btn btn--primary" to="/login">Iniciar sesión</Link>

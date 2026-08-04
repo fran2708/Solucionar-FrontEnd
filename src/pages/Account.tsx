@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getMyProfile, updateMyProfile, type UserProfile, type UserProfileUpdate } from "../services/user";
+import { getMyProfile, updateMyProfile, type UserProfile, type UserProfileUpdate, type DocumentType } from "../services/user";
 import { Link } from "react-router-dom";
 import { BASE_URL, getToken } from "../services/api";
 import {
@@ -30,6 +30,8 @@ type ProviderDashboardData = {
   ratings: { average: number; count: number };
   revenue: { total: number; currency: string };
 };
+
+const DOCUMENT_TYPES: DocumentType[] = ["DNI", "PASAPORTE", "CUIT", "CUIL"];
 
 const ACCOUNT_TAB_STORAGE_KEY = "account_active_tab";
 const ACCOUNT_TABS: AccountTab[] = [
@@ -322,6 +324,9 @@ export default function Account() {
         phone: profile.phone ?? null,
         province: profile.province ?? null,
         city: profile.city ?? null,
+        tipo_documento: profile.tipo_documento ?? null,
+        nro_documento: profile.nro_documento ?? null,
+        fecha_nacimiento: profile.fecha_nacimiento ?? null,
       };
       const updated = await updateMyProfile(payload);
       setProfile(updated);
@@ -422,6 +427,37 @@ export default function Account() {
                   <label className="label">Ciudad</label>
                   <input value={profile.city ?? ""} onChange={(e) => setProfile({ ...profile, city: e.target.value })} />
                 </div>
+                <div className="form-row">
+                  <label className="label">Tipo de documento</label>
+                  <select
+                    value={profile.tipo_documento ?? ""}
+                    onChange={(e) => setProfile({ ...profile, tipo_documento: (e.target.value || null) as DocumentType | null })}
+                  >
+                    <option value="">Seleccionar…</option>
+                    {DOCUMENT_TYPES.map((dt) => <option key={dt} value={dt}>{dt}</option>)}
+                  </select>
+                </div>
+                <div className="form-row">
+                  <label className="label">Número de documento</label>
+                  <input value={profile.nro_documento ?? ""} onChange={(e) => setProfile({ ...profile, nro_documento: e.target.value })} />
+                </div>
+                <div className="form-row">
+                  <label className="label">Fecha de nacimiento</label>
+                  <input
+                    type="date"
+                    value={profile.fecha_nacimiento ?? ""}
+                    onChange={(e) => setProfile({ ...profile, fecha_nacimiento: e.target.value })}
+                  />
+                </div>
+                <div className="form-row">
+                  <label className="label">Último acceso</label>
+                  <p className="muted">{profile.ultimo_acceso ? new Date(profile.ultimo_acceso).toLocaleString() : "—"}</p>
+                </div>
+                {profile.motivo_bloqueo && (
+                  <div className="alert alert--error">
+                    Tu cuenta está bloqueada. Motivo: {profile.motivo_bloqueo}
+                  </div>
+                )}
                 {formError && <div className="muted" style={{ color: "#b00020" }}>{formError}</div>}
                 <div className="actions account-card__actions">
                   <button className="btn btn--primary" disabled={saving}>

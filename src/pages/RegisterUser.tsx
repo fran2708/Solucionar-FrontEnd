@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { postJSON } from "../services/api";
+import type { DocumentType } from "../services/user";
 
 type RegisterUserPayload = {
   fullName: string;
@@ -8,14 +9,20 @@ type RegisterUserPayload = {
   phone?: string;
   province?: string;
   city?: string;
+  tipoDocumento: DocumentType | "";
+  nroDocumento: string;
+  fechaNacimiento: string;
   role: "USER";
   consent: boolean;
   acceptTerms: boolean;
 };
 
+const DOCUMENT_TYPES: DocumentType[] = ["DNI", "PASAPORTE", "CUIT", "CUIL"];
+
 export default function RegisterUser() {
   const [form, setForm] = useState<RegisterUserPayload>({
     fullName: "", email: "", password: "", phone: "", province: "", city: "",
+    tipoDocumento: "", nroDocumento: "", fechaNacimiento: "",
     role: "USER", consent: false, acceptTerms: false
   });
   const [loading, setLoading] = useState(false);
@@ -37,6 +44,9 @@ export default function RegisterUser() {
         phone: form.phone ?? null,
         province: form.province ?? null,
         city: form.city ?? null,
+        tipo_documento: form.tipoDocumento || null,
+        nro_documento: form.nroDocumento || null,
+        fecha_nacimiento: form.fechaNacimiento || null,
       };
       await postJSON("/auth/register", payload);
       location.assign("/login");
@@ -67,6 +77,15 @@ export default function RegisterUser() {
               <input value={form.province} onChange={e=>set("province", e.target.value)} /></div>
             <div className="form-row"><label className="label">Ciudad</label>
               <input value={form.city} onChange={e=>set("city", e.target.value)} /></div>
+            <div className="form-row"><label className="label">Tipo de documento</label>
+              <select value={form.tipoDocumento} onChange={e=>set("tipoDocumento", e.target.value as DocumentType | "")}>
+                <option value="">Seleccionar…</option>
+                {DOCUMENT_TYPES.map((dt) => <option key={dt} value={dt}>{dt}</option>)}
+              </select></div>
+            <div className="form-row"><label className="label">Número de documento</label>
+              <input value={form.nroDocumento} onChange={e=>set("nroDocumento", e.target.value)} /></div>
+            <div className="form-row"><label className="label">Fecha de nacimiento</label>
+              <input type="date" value={form.fechaNacimiento} onChange={e=>set("fechaNacimiento", e.target.value)} /></div>
 
             <div className="form-row">
               <label><input type="checkbox" checked={form.consent} onChange={e=>set("consent", e.target.checked)} />

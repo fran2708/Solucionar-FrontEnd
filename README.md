@@ -205,6 +205,8 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
 | `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |
+| `reviews.spec.ts` | El cliente reseña una reserva completada; no se puede reseñar una pendiente, reseñar dos veces ni reseñar como proveedor |
+| `cancellations.spec.ts` | Cliente y proveedor cancelan una reserva pendiente y cada uno ve quién canceló; no se cancela una completada ni una reserva ajena |
 
 ### Requisitos
 

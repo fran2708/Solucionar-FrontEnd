@@ -59,7 +59,9 @@ export default function Services() {
           const imgs = await listServiceImages(svc.id);
           const cover = imgs.find(i => i.is_cover)?.url || imgs[0]?.url;
           entries.push([svc.id, cover]);
-        } catch {}
+        } catch {
+          // sin portada: si falla la carga de imágenes se omite este servicio
+        }
       }
       if (entries.length) setCovers(Object.fromEntries(entries));
     })();

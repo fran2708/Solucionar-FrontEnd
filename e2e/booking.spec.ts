@@ -1,5 +1,29 @@
 import { test, expect, uniqueEmail, apiRegister, apiProviderWithService, loginAs } from './support'
 
+test('no se puede confirmar una reserva sin elegir horario', async ({ page, request }) => {
+  const title = `Servicio E2E ${Date.now()}`
+  const provider = await apiProviderWithService(request, title)
+  const clientEmail = uniqueEmail('client')
+  await apiRegister(request, clientEmail, 'Cliente E2E')
+
+  await loginAs(page, request, clientEmail)
+  await page.goto(`/services/${provider.serviceId}`)
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+
+  const slot = page.locator('.slot-button').first()
+  const confirm = page.getByRole('button', { name: 'Confirmar reserva' })
+  await expect(slot).toBeVisible() // hay horarios, pero ninguno elegido
+  await expect(confirm).toBeDisabled()
+
+  // Elegir y volver a tocar el mismo horario lo deselecciona: el botón vuelve a quedar deshabilitado
+  await slot.click()
+  await expect(confirm).toBeEnabled()
+  await slot.click()
+  await expect(slot).not.toHaveClass(/slot-button--active/)
+  await expect(confirm).toBeDisabled()
+  await expect(page).toHaveURL(new RegExp(`/services/${provider.serviceId}$`))
+})
+
 test('el cliente reserva y paga, y el proveedor la marca resuelta', async ({ page, request }) => {
   const title = `Servicio E2E ${Date.now()}`
   const provider = await apiProviderWithService(request, title)
@@ -10,9 +34,13 @@ test('el cliente reserva y paga, y el proveedor la marca resuelta', async ({ pag
   await loginAs(page, request, clientEmail)
   await page.goto(`/services/${provider.serviceId}`)
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
-  await page.locator('.slot-button').first().click()
+  const slot = page.locator('.slot-button').first()
+  const confirm = page.getByRole('button', { name: 'Confirmar reserva' })
+  await slot.click()
+  await expect(slot).toHaveClass(/slot-button--active/)
+  await expect(confirm).toBeEnabled()
   await page.locator('#booking-notes').fill('Reserva creada por E2E')
-  await page.getByRole('button', { name: 'Confirmar reserva' }).click()
+  await confirm.click()
 
   await expect(page).toHaveURL(/\/payments\/new\?/)
   await page.getByRole('button', { name: 'Crear pago e ir a pasarela' }).click()

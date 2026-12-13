@@ -13,7 +13,11 @@ export class NoopFilterStrategy implements ServiceFilterStrategy {
 }
 
 export class AvailabilityFilterStrategy implements ServiceFilterStrategy {
-  constructor(private onlyAvailable: boolean) {}
+  private onlyAvailable: boolean;
+
+  constructor(onlyAvailable: boolean) {
+    this.onlyAvailable = onlyAvailable;
+  }
 
   apply(services: ServiceList): ServiceList {
     if (!this.onlyAvailable) return services;
@@ -22,7 +26,13 @@ export class AvailabilityFilterStrategy implements ServiceFilterStrategy {
 }
 
 export class PriceRangeFilterStrategy implements ServiceFilterStrategy {
-  constructor(private min?: number, private max?: number) {}
+  private min?: number;
+  private max?: number;
+
+  constructor(min?: number, max?: number) {
+    this.min = min;
+    this.max = max;
+  }
 
   apply(services: ServiceList): ServiceList {
     if (typeof this.min !== "number" && typeof this.max !== "number") {
@@ -38,7 +48,11 @@ export class PriceRangeFilterStrategy implements ServiceFilterStrategy {
 }
 
 export class CompositeFilterStrategy implements ServiceFilterStrategy {
-  constructor(private strategies: ServiceFilterStrategy[]) {}
+  private strategies: ServiceFilterStrategy[];
+
+  constructor(strategies: ServiceFilterStrategy[]) {
+    this.strategies = strategies;
+  }
 
   apply(services: ServiceList): ServiceList {
     return this.strategies.reduce((acc, strategy) => strategy.apply(acc), services);

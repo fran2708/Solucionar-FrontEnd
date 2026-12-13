@@ -46,16 +46,18 @@ export async function loginAs(page: Page, request: APIRequestContext, email: str
   await page.evaluate((t) => localStorage.setItem('access_token', t), token)
 }
 
+async function ok<T>(res: APIResponse): Promise<T> {
+  expect(res.ok(), await res.text()).toBeTruthy()
+  return res.json()
+}
+
+const bearer = async (request: APIRequestContext, email: string) => ({ Authorization: `Bearer ${await apiLogin(request, email)}` })
+
 // Proveedor con un servicio publicado y horarios de 09 a 12 todos los días, creado por API.
 export async function apiProviderWithService(request: APIRequestContext, title: string) {
   const email = uniqueEmail('provider')
   await apiRegister(request, email, 'Proveedor E2E')
-  const headers = { Authorization: `Bearer ${await apiLogin(request, email)}` }
-
-  const ok = async <T>(res: APIResponse): Promise<T> => {
-    expect(res.ok(), await res.text()).toBeTruthy()
-    return res.json()
-  }
+  const headers = await bearer(request, email)
 
   await ok(await request.put(`${API_URL}/providers/me`, {
     headers,
@@ -72,4 +74,39 @@ export async function apiProviderWithService(request: APIRequestContext, title: 
     data: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, time_from: '09:00', time_to: '12:00' })),
   }))
   return { email, serviceId: service.id }
+}
+
+// Reserva pendiente ya pagada (pago simulado), sobre un servicio nuevo, creada por API.
+export async function apiPaidReservation(request: APIRequestContext, title: string) {
+  const provider = await apiProviderWithService(request, title)
+  const clientEmail = uniqueEmail('client')
+  await apiRegister(request, clientEmail, 'Cliente E2E')
+  const headers = await bearer(request, clientEmail)
+
+  const when = new Date(Date.now() + 24 * 60 * 60 * 1000)
+  when.setUTCHours(13, 0, 0, 0) // 10:00 en Argentina, dentro del horario del servicio
+  const payment = await ok<{ id: number }>(await request.post(`${API_URL}/payments/`, {
+    headers,
+    data: { service_id: provider.serviceId, reservation_datetime: when.toISOString(), amount: 1000, gateway: 'MERCADOPAGO' },
+  }))
+  const paid = await ok<{ reservation_id: number }>(await request.post(`${API_URL}/payments/${payment.id}/complete`, { headers }))
+  expect(paid.reservation_id).toBeTruthy()
+  return { provider, clientEmail, serviceId: provider.serviceId, reservationId: paid.reservation_id }
+}
+
+export async function apiSetReservationStatus(request: APIRequestContext, email: string, reservationId: number, status: string) {
+  return request.patch(`${API_URL}/reservations/${reservationId}/status`, { headers: await bearer(request, email), data: { status } })
+}
+
+export async function apiCreateReview(request: APIRequestContext, email: string, reservationId: number, rating: number) {
+  return request.post(`${API_URL}/reviews/`, { headers: await bearer(request, email), data: { reservation_id: reservationId, rating } })
+}
+
+// Abre "Mi cuenta" > "Mis reservas" y devuelve la tarjeta de la reserva del servicio indicado.
+export async function openReservation(page: Page, title: string) {
+  await page.goto('/account')
+  await page.getByRole('button', { name: 'Mis reservas' }).click()
+  const item = page.locator('.reservation-item', { hasText: title })
+  await expect(item).toBeVisible()
+  return item
 }

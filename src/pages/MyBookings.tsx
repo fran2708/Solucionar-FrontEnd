@@ -91,6 +91,7 @@ export default function MyBookings() {
             <div className="card">
               <h2 className="h3">Reservas que debo atender</h2>
               <ReservationList
+                viewer="provider"
                 reservations={providerReservations}
                 servicesCache={servicesCache}
                 loading={loading && !providerReservations.length}

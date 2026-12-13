@@ -8,12 +8,13 @@ test('el cliente cancela una reserva pendiente y el proveedor ya no puede gestio
   const item = await openReservation(page, title)
   await expect(item).toContainText('Pendiente')
   await item.getByRole('button', { name: 'Cancelar' }).click()
-  await expect(item).toContainText('Cancelada por vos')
+  await expect(item.locator('.chip')).toHaveText('Cancelada por vos')
   await expect(item.getByRole('button')).toHaveCount(0) // ni cancelar ni reseñar
 
+  // El proveedor ve quién canceló desde su punto de vista
   await loginAs(page, request, r.provider.email)
   const incoming = await openReservation(page, title)
-  await expect(incoming).toContainText('Cancelada')
+  await expect(incoming.locator('.chip')).toHaveText('Cancelada por el cliente')
   await expect(incoming.getByRole('button', { name: 'Marcar resuelta' })).toHaveCount(0)
   await expect(incoming.getByRole('button', { name: 'Cancelar' })).toHaveCount(0)
 })
@@ -26,12 +27,12 @@ test('el proveedor cancela una reserva pendiente y el cliente la ve cancelada', 
   const incoming = await openReservation(page, title)
   await expect(incoming).toContainText('Pendiente')
   await incoming.getByRole('button', { name: 'Cancelar' }).click()
-  await expect(incoming).toContainText('Cancelada por proveedor')
+  await expect(incoming.locator('.chip')).toHaveText('Cancelada por vos')
   await expect(incoming.getByRole('button')).toHaveCount(0)
 
   await loginAs(page, request, r.clientEmail)
   const item = await openReservation(page, title)
-  await expect(item).toContainText('Cancelada por proveedor')
+  await expect(item.locator('.chip')).toHaveText('Cancelada por proveedor')
   await expect(item.getByRole('button')).toHaveCount(0) // ni cancelar ni reseñar
 })
 

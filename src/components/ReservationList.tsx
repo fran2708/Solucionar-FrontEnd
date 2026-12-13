@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import type { Reservation, Service } from "../services/services";
-import { getReservationStatusMeta } from "../utils/reservations";
+import { getReservationStatusMeta, type ReservationViewer } from "../utils/reservations";
 
 type Props = {
   reservations: Reservation[];
+  viewer?: ReservationViewer;
   servicesCache: Record<number, Service>;
   loading: boolean;
   emptyMessage: string;
@@ -14,6 +15,7 @@ type Props = {
 
 export default function ReservationList({
   reservations,
+  viewer = "client",
   servicesCache,
   loading,
   emptyMessage,
@@ -28,7 +30,7 @@ export default function ReservationList({
     <ul className="reservation-list">
       {reservations.map((res) => {
         const svc = servicesCache[res.service_id];
-        const meta = getReservationStatusMeta(res.status);
+        const meta = getReservationStatusMeta(res.status, viewer);
         const reservationDate = new Date(res.reservation_datetime);
         const createdDate = new Date(res.created_at);
         const detailContent = detailRenderer ? detailRenderer(res) : null;

@@ -554,6 +554,7 @@ export default function Account() {
                   <div className="reservation-column">
                     <h3 className="h3">Reservas que debo atender</h3>
                     <ReservationList
+                      viewer="provider"
                       reservations={reservationsProvider}
                       servicesCache={servicesCache}
                       loading={reservationsLoading && !reservationsProvider.length}

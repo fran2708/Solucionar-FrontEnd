@@ -127,12 +127,12 @@ src/
 
 - Node.js 20.19+ o 22.12+ (requerido por Vite 7)
 - npm o yarn
-- Backend de Solucion.ar corriendo (ver [Solucionar-BackEnd](https://github.com/FacundoKinderknecht/Solucionar-BackEnd))
+- Backend de Solucion.ar corriendo (ver [Solucionar-BackEnd](https://github.com/fran2708/Solucionar-BackEnd))
 
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/FacundoKinderknecht/Solucionar-FrontEnd.git
+git clone https://github.com/fran2708/Solucionar-FrontEnd.git
 cd Solucionar-FrontEnd
 ```
 
@@ -197,7 +197,7 @@ La extensión recomendada para VS Code es [ESLint](https://marketplace.visualstu
 ## 🔗 Repositorio Backend
 
 La API que consume esta aplicación se encuentra en:
-[Solucionar-BackEnd](https://github.com/FacundoKinderknecht/Solucionar-BackEnd)
+[Solucionar-BackEnd](https://github.com/fran2708/Solucionar-BackEnd)
 
 ---
 

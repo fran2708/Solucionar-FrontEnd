@@ -196,16 +196,43 @@ La extensión recomendada para VS Code es [ESLint](https://marketplace.visualstu
 
 ## 🧪 Tests end-to-end (Playwright)
 
-Los tests E2E están en `e2e/` y se configuran en `playwright.config.ts`. Playwright levanta el servidor de desarrollo (`npm run dev`, puerto 5173) automáticamente, o reutiliza uno que ya esté corriendo.
+Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
+
+| Archivo | Flujo |
+|---|---|
+| `home.spec.ts` | La home carga |
+| `auth.spec.ts` | Registro, login, logout, credenciales inválidas y rutas protegidas |
+| `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
+| `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
+| `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |
+
+### Requisitos
+
+- El backend ([Solucionar-BackEnd](https://github.com/FacundoKinderknecht/Solucionar-BackEnd)) clonado al lado de este repo (`../Solucionar-BackEnd`) con su `venv` instalado.
+- Una base PostgreSQL **solo para tests** (por ejemplo, una branch de Neon). Los tests crean usuarios, servicios, reservas y pagos, y un usuario admin de prueba (`e2e-admin@example.test`).
 
 ```bash
-npx playwright install chromium   # solo la primera vez: descarga el navegador
+cp .env.e2e.example .env.e2e.local   # completar E2E_DATABASE_URL (archivo ignorado por git)
+npx playwright install chromium      # solo la primera vez: descarga el navegador
+```
+
+`playwright.config.ts` se niega a correr si falta `E2E_DATABASE_URL` o si es la misma base que usa el backend en su `.env`.
+
+### Ejecución
+
+```bash
 npm run test:e2e                  # corre los tests en modo headless
 npm run test:e2e:ui               # modo interactivo de Playwright
 npx playwright show-report        # abre el reporte HTML de la última corrida
 ```
 
-Los resultados (`test-results/`, `playwright-report/`) están en `.gitignore`.
+Playwright levanta todo por su cuenta, en puertos propios para no mezclarse con el entorno de desarrollo:
+
+1. El backend en `http://127.0.0.1:8001` contra la base de test (aplica `alembic upgrade head` antes).
+2. El frontend en `http://localhost:5174` apuntando a ese backend.
+3. `e2e/global-setup.ts` crea o actualiza el usuario admin de prueba (`e2e/seed_admin.py`).
+
+Durante los tests se bloquea cualquier request que no vaya a esos dos servidores. Los resultados (`test-results/`, `playwright-report/`) están en `.gitignore`.
 
 ---
 

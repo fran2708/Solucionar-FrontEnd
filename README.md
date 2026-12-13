@@ -31,7 +31,7 @@ La app implementa flujos diferenciados para **clientes** que buscan y contratan 
 ### Para proveedores
 - Registro como proveedor o conversión de una cuenta existente en proveedor
 - Creación y edición de publicaciones de servicios
-- Gestión de reservas entrantes (confirmar/cancelar/completar)
+- Gestión de reservas entrantes (marcar como resuelta o cancelar)
 - Dashboard de actividad y reseñas recibidas
 
 ### Para administradores

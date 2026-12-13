@@ -194,6 +194,21 @@ La extensión recomendada para VS Code es [ESLint](https://marketplace.visualstu
 
 ---
 
+## 🧪 Tests end-to-end (Playwright)
+
+Los tests E2E están en `e2e/` y se configuran en `playwright.config.ts`. Playwright levanta el servidor de desarrollo (`npm run dev`, puerto 5173) automáticamente, o reutiliza uno que ya esté corriendo.
+
+```bash
+npx playwright install chromium   # solo la primera vez: descarga el navegador
+npm run test:e2e                  # corre los tests en modo headless
+npm run test:e2e:ui               # modo interactivo de Playwright
+npx playwright show-report        # abre el reporte HTML de la última corrida
+```
+
+Los resultados (`test-results/`, `playwright-report/`) están en `.gitignore`.
+
+---
+
 ## 🔗 Repositorio Backend
 
 La API que consume esta aplicación se encuentra en:

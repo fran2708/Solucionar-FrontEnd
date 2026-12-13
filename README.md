@@ -208,7 +208,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 
 ### Requisitos
 
-- El backend ([Solucionar-BackEnd](https://github.com/FacundoKinderknecht/Solucionar-BackEnd)) clonado al lado de este repo (`../Solucionar-BackEnd`) con su `venv` instalado.
+- El backend ([Solucionar-BackEnd](https://github.com/fran2708/Solucionar-BackEnd)) clonado al lado de este repo (`../Solucionar-BackEnd`) con su `venv` instalado.
 - Una base PostgreSQL **solo para tests** (por ejemplo, una branch de Neon). Los tests crean usuarios, servicios, reservas y pagos, y un usuario admin de prueba (`e2e-admin@example.test`).
 
 ```bash

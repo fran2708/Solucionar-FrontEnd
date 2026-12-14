@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getMyProfile, updateMyProfile, type UserProfile, type UserProfileUpdate, type DocumentType } from "../services/user";
+import FavoritesList from "../components/FavoritesList";
+import { FAVORITES_ACTION } from "../services/favorites";
+import { getMyProfile, hasAction, updateMyProfile, type UserProfile, type UserProfileUpdate, type DocumentType } from "../services/user";
 import { Link } from "react-router-dom";
 import { BASE_URL, getToken } from "../services/api";
 import {
@@ -18,7 +20,7 @@ import ReservationList from "../components/ReservationList";
 import ReservationReviewControls from "../components/ReservationReviewControls";
 import { isReservationFinal } from "../utils/reservations";
 
-type AccountTab = "profile" | "my-services" | "reservations" | "reviews" | "providers";
+type AccountTab = "profile" | "my-services" | "reservations" | "reviews" | "favorites" | "providers";
 
 type ProviderDashboardData = {
   provider_id: number;
@@ -40,6 +42,7 @@ const ACCOUNT_TABS: AccountTab[] = [
   "my-services",
   "reservations",
   "reviews",
+  "favorites",
   "providers",
 ];
 
@@ -143,6 +146,10 @@ export default function Account() {
   useEffect(() => {
     if (!profile) return;
     if (!isProvider && activeTab === "my-services") {
+      setActiveTabPersisted("profile");
+    }
+    // La pestaña guardada puede ser "favorites" aunque después se haya quitado la acción.
+    if (activeTab === "favorites" && !hasAction(profile, FAVORITES_ACTION)) {
       setActiveTabPersisted("profile");
     }
   }, [profile, isProvider, activeTab, setActiveTabPersisted]);
@@ -348,6 +355,9 @@ export default function Account() {
   ];
   if (isProvider) {
     tabItems.splice(1, 0, { key: "my-services", label: "Mis servicios" });
+  }
+  if (hasAction(profile, FAVORITES_ACTION)) {
+    tabItems.push({ key: "favorites", label: "Mis favoritos" });
   }
   tabItems.push({ key: "providers", label: isProvider ? "Panel proveedor" : "Proveedores" });
 
@@ -569,6 +579,8 @@ export default function Account() {
               </div>
             </div>
           )}
+
+          {activeTab === "favorites" && hasAction(profile, FAVORITES_ACTION) && <FavoritesList />}
 
           {activeTab === "reviews" && (
             <div className="card account-card">

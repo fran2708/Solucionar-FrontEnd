@@ -9,9 +9,12 @@ import {
   type ReviewSummary,
 } from "../services/services";
 import { Link, useLocation } from "react-router-dom";
+import FavoriteButton from "../components/FavoriteButton";
+import { useFavorites } from "../utils/useFavorites";
 import { AvailabilityFilterStrategy, CompositeFilterStrategy, PriceRangeFilterStrategy } from "../utils/serviceFilters";
 
 export default function Services() {
+  const favorites = useFavorites();
   const [q, setQ] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState<number | undefined>(undefined);
@@ -108,6 +111,7 @@ export default function Services() {
           <button className="btn btn--primary" onClick={search} disabled={loading}>{loading? 'Buscando...':'Buscar'}</button>
         </div>
         {err && <div className="muted" style={{color:'#b00020'}}>{err}</div>}
+        {favorites.error && <div className="alert alert--error" role="alert">{favorites.error}</div>}
         <div className="grid" style={{marginTop:16, display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(340px, 1fr))', gap:20, alignItems:'start'}}>
           {filteredItems.map(s => (
             <div key={s.id} className="card" style={{border:'1px solid #e7eaf0', borderRadius:16, background:'#fff', boxShadow:'0 10px 24px rgba(13,40,112,0.08)', overflow:'hidden', maxWidth:360, width:'100%', margin:'0 auto'}}>
@@ -119,6 +123,11 @@ export default function Services() {
                     <div style={{width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'center', color:'#9aa3ad'}}>Sin imagen</div>
                   )}
                 </div>
+                {favorites.enabled && s.provider_id !== favorites.userId && (
+                  <div style={{position:'absolute', left:10, top:10}}>
+                    <FavoriteButton active={favorites.has(s.id)} onClick={() => favorites.toggle(s.id)} />
+                  </div>
+                )}
                 {/* Category badge top-right */}
                 <span style={{position:'absolute', right:10, top:10, background:'#eef2ff', color:'#0d2870', border:'1px solid #dbe1ff', borderRadius:999, padding:'6px 10px', fontSize:12, fontWeight:600}}>
                   {categories.find(c=>c.id===s.category_id)?.name ?? 'Sin categoría'}

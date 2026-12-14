@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getService, listServiceImages, listServiceSchedule, listServiceReviews, replyToReview, type ReservationReview } from "../services/services";
 import { getMyProvider } from "../services/auth";
+import FavoriteButton from "../components/FavoriteButton";
+import { useFavorites } from "../utils/useFavorites";
 import type { Service, ServiceImage, ServiceSchedule } from "../services/services";
 import { backendWeekdayToJs, isDateWithinRange, toDateInputValue } from "../utils/dates";
 
@@ -28,6 +30,7 @@ function getWeekdayFromInput(value: string): number | null {
 }
 
 export default function ServiceDetail() {
+  const favorites = useFavorites();
   const { id } = useParams();
   const serviceId = Number(id);
   const [svc, setSvc] = useState<Service | null>(null);
@@ -302,6 +305,12 @@ export default function ServiceDetail() {
             </div>
           </div>
           <p className="service-detail__description">{svc.description}</p>
+          {favorites.enabled && !ownsService && svc.active && (
+            <div className="service-detail__actions">
+              <FavoriteButton withLabel active={favorites.has(svc.id)} onClick={() => favorites.toggle(svc.id)} />
+              {favorites.error && <span className="muted-small" role="alert">{favorites.error}</span>}
+            </div>
+          )}
           {ownsService && (
             <div className="service-detail__actions">
               <a className="btn btn--ghost" href={`/services/${svc.id}/edit`}>

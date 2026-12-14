@@ -205,6 +205,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
 | `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |
+| `review-replies.spec.ts` | El proveedor responde una reseña y el cliente la ve; solo el proveedor del servicio puede responder, una sola vez y con texto |
 | `categories.spec.ts` | El admin crea y elimina una categoría desde `/admin/categories`; no se elimina una con servicios; un usuario común no puede administrarlas |
 | `security.spec.ts` | Cambio de contraseña, auditoría de login/logout, acceso restringido a auditoría y reportes, y alta, edición y baja de grupos |
 | `reservation-rules.spec.ts` | Reglas de `PATCH /reservations/{id}/status` (404, 403 y 400) y límites de la calificación de reseñas |

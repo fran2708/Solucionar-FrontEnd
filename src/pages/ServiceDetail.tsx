@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getService, listServiceImages, listServiceSchedule, listServiceReviews, type ReservationReview } from "../services/services";
+import { getService, listServiceImages, listServiceSchedule, listServiceReviews, replyToReview, type ReservationReview } from "../services/services";
 import { getMyProvider } from "../services/auth";
 import type { Service, ServiceImage, ServiceSchedule } from "../services/services";
 import { backendWeekdayToJs, isDateWithinRange, toDateInputValue } from "../utils/dates";
@@ -42,6 +42,10 @@ export default function ServiceDetail() {
   const [reviews, setReviews] = useState<ReservationReview[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [reviewsError, setReviewsError] = useState<string | null>(null);
+  const [replyingId, setReplyingId] = useState<number | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [replyBusy, setReplyBusy] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
   const availabilityStart = svc?.availability_start_date ? toDateInputValue(svc.availability_start_date) : null;
   const availabilityEnd = svc?.availability_end_date ? toDateInputValue(svc.availability_end_date) : null;
@@ -182,6 +186,26 @@ export default function ServiceDetail() {
       cancelled = true;
     };
   }, [svc?.provider_id]);
+  async function submitReply(reviewId: number) {
+    if (!replyText.trim() || replyBusy) return;
+    setReplyBusy(true);
+    setReplyError(null);
+    try {
+      const saved = await replyToReview(reviewId, replyText.trim());
+      setReviews((prev) => prev.map((r) => (r.id === reviewId ? saved : r)));
+      setReplyingId(null);
+      setReplyText("");
+    } catch (e) {
+      const m = (e as Error).message;
+      const i = m.indexOf("{");
+      let detail = m;
+      try { if (i !== -1) detail = JSON.parse(m.slice(i)).detail ?? m; } catch { /* mensaje crudo */ }
+      setReplyError(typeof detail === "string" ? detail : m);
+    } finally {
+      setReplyBusy(false);
+    }
+  }
+
   if (err) return <div className="container"><div className="muted" style={{color:'#b00020'}}>{err}</div></div>;
   if (!svc) return <div className="container"><div className="muted">Cargando…</div></div>;
 
@@ -402,6 +426,33 @@ export default function ServiceDetail() {
                       <p className="service-review-item__comment">{review.comment}</p>
                     ) : (
                       <p className="muted-small">Sin comentario.</p>
+                    )}
+                    {review.reply && (
+                      <div className="review-reply">
+                        <span className="muted-small">Respuesta del proveedor</span>
+                        <p className="service-review-item__comment">{review.reply}</p>
+                      </div>
+                    )}
+                    {ownsService && !review.reply && (
+                      replyingId === review.id ? (
+                        <form className="review-form" onSubmit={(e) => { e.preventDefault(); submitReply(review.id); }}>
+                          <textarea
+                            rows={2}
+                            maxLength={1000}
+                            value={replyText}
+                            onChange={(e) => setReplyText(e.target.value)}
+                            placeholder="Escribí tu respuesta"
+                            disabled={replyBusy}
+                          />
+                          {replyError && <p className="review-form__error">{replyError}</p>}
+                          <div className="review-form__actions">
+                            <button type="button" className="btn btn--ghost" onClick={() => { setReplyingId(null); setReplyError(null); }} disabled={replyBusy}>Cancelar</button>
+                            <button type="submit" className="btn btn--primary" disabled={replyBusy || !replyText.trim()}>{replyBusy ? "Enviando…" : "Enviar respuesta"}</button>
+                          </div>
+                        </form>
+                      ) : (
+                        <button type="button" className="btn btn--ghost" onClick={() => { setReplyingId(review.id); setReplyText(""); setReplyError(null); }}>Responder</button>
+                      )
                     )}
                   </li>
                 ))}

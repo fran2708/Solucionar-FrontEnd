@@ -37,7 +37,7 @@ La app implementa flujos diferenciados para **clientes** que buscan y contratan 
 - Avisos de reservas nuevas, cancelaciones y reseñas en la campanita
 
 ### Para administradores
-- Panel de usuarios: listado, bloqueo/desbloqueo y asignación a grupos
+- Panel de usuarios: listado, edición de datos, restablecimiento de contraseña (clave temporal), bloqueo/desbloqueo y asignación a grupos
 - Panel de grupos: alta, edición y baja de grupos, alta de acciones y asignación de acciones a grupos
 - Administración de categorías, auditoría de operaciones y reportes con gráficos
 
@@ -208,6 +208,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `auth.spec.ts` | Registro, login, logout, credenciales inválidas y rutas protegidas |
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
+| `admin-users.spec.ts` | El admin edita los datos de un usuario (con auditoría de valores anteriores y nuevos) y restablece su contraseña; validación de email repetido y nombre vacío; solo para administradores |
 | `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |
 | `notifications.spec.ts` | Avisos por reserva nueva, resuelta o cancelada, reseña y respuesta; la campanita cuenta, abre y descuenta los avisos; los avisos de un usuario no son accesibles para otro |
 | `review-replies.spec.ts` | El proveedor responde una reseña y el cliente la ve; solo el proveedor del servicio puede responder, una sola vez y con texto |

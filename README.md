@@ -73,6 +73,7 @@ src/
 │   ├── AdminOnly.tsx     # Rutas que requieren permisos de admin
 │   ├── ReservationList.tsx
 │   ├── ReservationReviewControls.tsx
+│   ├── FavoriteButton.tsx / FavoritesList.tsx  # Corazón de favoritos y lista de "Mis favoritos"
 │   └── BecomeProviderPromo.tsx
 │
 ├── pages/                # Vistas por ruta
@@ -89,7 +90,7 @@ src/
 │
 ├── styles/               # CSS global y por vista
 │
-└── utils/                # Helpers: fechas, reservas, filtros de servicios
+└── utils/                # Helpers: fechas, reservas, filtros de servicios, hook de favoritos
 ```
 
 ### Rutas
@@ -101,7 +102,7 @@ src/
 | `/services`, `/services/:id` | Listado y detalle de servicios | Login |
 | `/services/new`, `/services/:id/edit` | Crear / editar servicio | Login |
 | `/become-provider` | Convertirse en proveedor | Login |
-| `/account` | Cuenta del usuario | Login |
+| `/account` | Cuenta del usuario (perfil, reservas, reseñas y favoritos) | Login |
 | `/my-bookings` | Mis reservas | Login |
 | `/provider` | Dashboard del proveedor | Login |
 | `/payments/new`, `/payments/:id` | Pago | Login |
@@ -207,6 +208,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `home.spec.ts` | La home carga |
 | `auth.spec.ts` | Registro, login, logout, credenciales inválidas y rutas protegidas |
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
+| `favorites.spec.ts` | Favoritos: marcar y quitar desde la tarjeta y el detalle (API y pantalla), la lista en Mi cuenta, servicio propio o desactivado, contador del proveedor, y que sin la acción `favoritos:gestionar` no hay corazones ni pestaña (403 en la API) |
 | `provider-income.spec.ts` | El panel del proveedor muestra sus ingresos netos y los descuenta si la reserva se cancela |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
 | `admin-users.spec.ts` | El admin edita los datos de un usuario (con auditoría de valores anteriores y nuevos) y restablece su contraseña; validación de email repetido y nombre vacío; solo para administradores |

@@ -95,6 +95,8 @@ test('cancelar la edición no cambia la categoría', async ({ page, request }) =
   await page.getByRole('button', { name: 'Cancelar' }).click()
   await expect(page.getByRole('row', { name: new RegExp(`Sin cambios ${sufijo}`) })).toBeVisible()
   expect(await ediciones(request, cat.id)).toHaveLength(0)
+  const guardada = await (await request.get(`${API_URL}/services/categorias/${cat.id}`)).json()
+  expect(guardada.name).toBe(`Sin cambios ${sufijo}`)
 })
 
 test('guardar una categoría sin cambios no deja una entrada de auditoría', async ({ request }) => {

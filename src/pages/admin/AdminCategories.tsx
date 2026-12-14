@@ -90,7 +90,7 @@ export default function AdminCategories() {
     <section className="section" style={{ padding: "64px 0" }}>
       <div className="container">
         <AdminTabs active="/admin/categories" />
-        {error && <div className="alert alert--error" style={{ marginBottom: 16 }}>{error}</div>}
+        {error && <div className="alert alert--error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
         <div className="card">
           <h2 className="h2">Categorías</h2>
           <p className="muted">Rubros en los que los proveedores publican servicios. Se pueden editar el nombre, el identificador y la categoría padre. No se elimina una categoría con servicios o subcategorías.</p>

@@ -81,7 +81,7 @@ src/
 │   ├── MyBookings.tsx
 │   ├── Payment.tsx
 │   ├── ProviderDashboard.tsx
-│   └── admin/            # AdminUsers.tsx, AdminGroups.tsx
+│   └── admin/            # AdminUsers.tsx, AdminGroups.tsx, AdminAudit.tsx, AdminReports.tsx
 │
 ├── styles/               # CSS global y por vista
 │
@@ -101,7 +101,7 @@ src/
 | `/my-bookings` | Mis reservas | Login |
 | `/provider` | Dashboard del proveedor | Login |
 | `/payments/new`, `/payments/:id` | Pago | Login |
-| `/admin/users`, `/admin/groups` | Panel de administración | Admin |
+| `/admin/users`, `/admin/groups`, `/admin/audit`, `/admin/reports` | Panel de administración: usuarios, grupos, auditoría y reportes | Admin |
 
 ---
 
@@ -205,6 +205,8 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
 | `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |
+| `security.spec.ts` | Cambio de contraseña, auditoría de login/logout, acceso restringido a auditoría y reportes, y alta, edición y baja de grupos |
+| `reservation-rules.spec.ts` | Reglas de `PATCH /reservations/{id}/status` (404, 403 y 400) y límites de la calificación de reseñas |
 | `reviews.spec.ts` | El cliente reseña una reserva completada; no se puede reseñar una pendiente, reseñar dos veces ni reseñar como proveedor |
 | `cancellations.spec.ts` | Cliente y proveedor cancelan una reserva pendiente y cada uno ve quién canceló; no se cancela una completada ni una reserva ajena |
 

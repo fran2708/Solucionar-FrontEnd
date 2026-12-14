@@ -13,6 +13,7 @@ import {
   type ReservationReview,
   type ReservationStatus,
 } from "../services/services";
+import ChangePasswordForm from "../components/ChangePasswordForm";
 import ReservationList from "../components/ReservationList";
 import ReservationReviewControls from "../components/ReservationReviewControls";
 import { isReservationFinal } from "../utils/reservations";
@@ -465,6 +466,7 @@ export default function Account() {
                   </button>
                 </div>
               </form>
+              <ChangePasswordForm />
             </div>
           )}
 

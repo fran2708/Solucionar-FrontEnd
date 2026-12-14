@@ -1,8 +1,10 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import AdminTabs from "../../components/AdminTabs";
 import {
   listGroups,
   createGroup,
+  updateGroup,
+  deleteGroup,
   listActions,
   createAction,
   assignActionToGroup,
@@ -13,6 +15,13 @@ import {
 
 function friendlyError(message: string): string {
   if (message.startsWith("HTTP 403")) return "No tenés permisos para realizar esta acción.";
+  const i = message.indexOf("{");
+  if (i !== -1) {
+    try {
+      const d = JSON.parse(message.slice(i))?.detail;
+      if (typeof d === "string") return d;
+    } catch { /* se muestra el mensaje crudo */ }
+  }
   return message;
 }
 
@@ -88,6 +97,34 @@ export default function AdminGroups() {
     }
   };
 
+  const reloadGroups = async () => setGroups(await listGroups());
+
+  const handleRename = async (g: GroupPublic) => {
+    const name = window.prompt("Nuevo nombre del grupo", g.name);
+    if (name === null || !name.trim() || name.trim() === g.name) return;
+    await runAction(() => updateGroup(g.id, { name: name.trim() }));
+  };
+
+  const handleToggleActive = (g: GroupPublic) => runAction(() => updateGroup(g.id, { active: !g.active }));
+
+  const handleDelete = async (g: GroupPublic) => {
+    if (!window.confirm(`¿Eliminar el grupo ${g.name}?`)) return;
+    await runAction(() => deleteGroup(g.id));
+  };
+
+  const runAction = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      await reloadGroups();
+    } catch (e) {
+      setError(friendlyError((e as Error).message));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleToggleAction = async (group: GroupPublic, action: ActionPublic, assigned: boolean) => {
     setBusy(true);
     setError(null);
@@ -109,10 +146,7 @@ export default function AdminGroups() {
   return (
     <section className="section" style={{ padding: "64px 0" }}>
       <div className="container">
-        <div className="account-tabs" style={{ marginBottom: 16 }}>
-          <Link className="account-tab" to="/admin/users">Usuarios</Link>
-          <Link className="account-tab active" to="/admin/groups">Grupos y acciones</Link>
-        </div>
+        <AdminTabs active="/admin/groups" />
 
         {error && (
           <div className="alert alert--error" style={{ marginBottom: 16 }}>
@@ -174,6 +208,11 @@ export default function AdminGroups() {
                             >
                               Gestionar acciones
                             </button>
+                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => handleRename(g)}>Renombrar</button>
+                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => handleToggleActive(g)}>
+                              {g.active ? "Desactivar" : "Activar"}
+                            </button>
+                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => handleDelete(g)}>Eliminar</button>
                           </td>
                         </tr>
                         {expandedGroupId === g.id && (

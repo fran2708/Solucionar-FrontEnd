@@ -62,7 +62,17 @@ export async function fetchMe() {
   return res.json();
 }
 
-export function logout() { clearToken(); }
+export async function logout() {
+  try {
+    await postJSON("/auth/logout", {}); // registra el evento en la auditoría
+  } catch {
+    // token vencido o API caída: igual se cierra la sesión local
+  }
+  clearToken();
+}
+
+export const changePassword = (current_password: string, new_password: string) =>
+  postJSON<{ status: "ok" }>("/auth/change-password", { current_password, new_password });
 
 export async function getMyProvider() {
   return fetch(`${BASE_URL}/providers/me`, {

@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import AdminTabs from "../../components/AdminTabs";
 import { listAllUsers, type AdminUserSummary } from "../../services/adminUsers";
 import {
   listGroups,
@@ -117,10 +117,7 @@ export default function AdminUsers() {
   return (
     <section className="section" style={{ padding: "64px 0" }}>
       <div className="container">
-        <div className="account-tabs" style={{ marginBottom: 16 }}>
-          <Link className="account-tab active" to="/admin/users">Usuarios</Link>
-          <Link className="account-tab" to="/admin/groups">Grupos y acciones</Link>
-        </div>
+        <AdminTabs active="/admin/users" />
 
         <div className="card">
           <h2 className="h2">Usuarios</h2>

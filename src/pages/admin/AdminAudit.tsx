@@ -59,9 +59,9 @@ export default function AdminAudit() {
                 <option value="reserva">Reserva</option>
               </select>
             </div>
-            <div style={{ width: 90 }}>
+            <div>
               <label className="label">N.°</label>
-              <input type="number" min={1} value={entityId} onChange={(e) => setEntityId(e.target.value)} />
+              <input type="number" min={1} style={{ width: 80 }} value={entityId} onChange={(e) => setEntityId(e.target.value)} />
             </div>
             <button className="btn btn--primary">Filtrar</button>
           </form>

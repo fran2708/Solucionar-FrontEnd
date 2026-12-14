@@ -37,7 +37,7 @@ export default function AdminAudit() {
         <AdminTabs active="/admin/audit" />
         <div className="card">
           <h2 className="h2">Auditoría</h2>
-          <p className="muted">Inicios y cierres de sesión, cambios de contraseña, operaciones de administración y la trazabilidad completa de servicios y reservas, con los valores anteriores y nuevos. Se muestran los últimos 200 eventos.</p>
+          <p className="muted">Inicios y cierres de sesión, cambios de contraseña, operaciones de administración y la trazabilidad completa de servicios, reservas, usuarios y categorías, con los valores anteriores y nuevos. Se muestran los últimos 200 eventos.</p>
           <form
             onSubmit={(e) => { e.preventDefault(); load(action, email, entity, entityId); }}
             className="form-row"
@@ -57,6 +57,8 @@ export default function AdminAudit() {
                 <option value="">Todos</option>
                 <option value="servicio">Servicio</option>
                 <option value="reserva">Reserva</option>
+                <option value="usuario">Usuario</option>
+                <option value="categoria">Categoría</option>
               </select>
             </div>
             <div>

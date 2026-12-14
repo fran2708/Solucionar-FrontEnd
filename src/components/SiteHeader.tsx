@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { logout } from "../services/auth";
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 export default function SiteHeader() {
   const nav = useNavigate();
@@ -32,6 +33,7 @@ export default function SiteHeader() {
             </>
           ) : (
             <>
+              <NotificationBell />
               <Link className="btn btn--ghost" to="/account">Mi cuenta</Link>
               <button className="btn btn--primary" onClick={onLogout}>Salir</button>
             </>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import AdminTabs from "../../components/AdminTabs";
-import { createCategory, deleteCategory, listCategories, type Category } from "../../services/services";
+import { createCategory, deleteCategory, listCategories, updateCategory, type Category } from "../../services/services";
 
 const slugify = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -26,6 +26,10 @@ export default function AdminCategories() {
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [parentId, setParentId] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editSlug, setEditSlug] = useState("");
+  const [editParentId, setEditParentId] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -60,6 +64,21 @@ export default function AdminCategories() {
     });
   };
 
+  const startEdit = (c: Category) => {
+    setError(null);
+    setEditingId(c.id);
+    setEditName(c.name);
+    setEditSlug(c.slug);
+    setEditParentId(c.parent_id ? String(c.parent_id) : "");
+  };
+
+  const onSave = async (c: Category) => {
+    await run(async () => {
+      await updateCategory(c.id, { name: editName.trim(), slug: editSlug.trim(), parent_id: editParentId ? Number(editParentId) : null });
+      setEditingId(null);
+    });
+  };
+
   const onDelete = async (c: Category) => {
     if (!window.confirm(`¿Eliminar la categoría ${c.name}?`)) return;
     await run(() => deleteCategory(c.id));
@@ -71,10 +90,10 @@ export default function AdminCategories() {
     <section className="section" style={{ padding: "64px 0" }}>
       <div className="container">
         <AdminTabs active="/admin/categories" />
-        {error && <div className="alert alert--error" style={{ marginBottom: 16 }}>{error}</div>}
+        {error && <div className="alert alert--error" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
         <div className="card">
           <h2 className="h2">Categorías</h2>
-          <p className="muted">Rubros en los que los proveedores publican servicios. No se elimina una categoría con servicios o subcategorías.</p>
+          <p className="muted">Rubros en los que los proveedores publican servicios. Se pueden editar el nombre, el identificador y la categoría padre. No se elimina una categoría con servicios o subcategorías.</p>
 
           <form onSubmit={onCreate} className="form-row" style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "flex-end" }}>
             <div style={{ flex: 2 }}>
@@ -108,12 +127,32 @@ export default function AdminCategories() {
                 <tbody>
                   {categories.map((c) => (
                     <tr key={c.id}>
-                      <td>{c.name}</td>
-                      <td>{c.slug}</td>
-                      <td>{parentName(c.parent_id)}</td>
-                      <td style={{ textAlign: "right" }}>
-                        <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => onDelete(c)}>Eliminar</button>
-                      </td>
+                      {editingId === c.id ? (
+                        <>
+                          <td><input aria-label="Nombre de la categoría" value={editName} onChange={(e) => setEditName(e.target.value)} /></td>
+                          <td><input aria-label="Identificador de la categoría" value={editSlug} onChange={(e) => setEditSlug(e.target.value)} /></td>
+                          <td>
+                            <select aria-label="Categoría padre de la categoría" value={editParentId} onChange={(e) => setEditParentId(e.target.value)}>
+                              <option value="">Ninguna</option>
+                              {categories.filter((o) => o.id !== c.id).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                            </select>
+                          </td>
+                          <td style={{ textAlign: "right" }}>
+                            <button type="button" className="btn btn--primary" disabled={busy || !editName.trim() || !editSlug.trim()} onClick={() => onSave(c)}>Guardar</button>{" "}
+                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setEditingId(null)}>Cancelar</button>
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td>{c.name}</td>
+                          <td>{c.slug}</td>
+                          <td>{parentName(c.parent_id)}</td>
+                          <td style={{ textAlign: "right" }}>
+                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => startEdit(c)}>Editar</button>{" "}
+                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => onDelete(c)}>Eliminar</button>
+                          </td>
+                        </>
+                      )}
                     </tr>
                   ))}
                 </tbody>

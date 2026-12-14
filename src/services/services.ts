@@ -80,6 +80,8 @@ export type ReviewSummary = {
 export const listCategories = () => getJSON<Category[]>("/services/categorias");
 export const createCategory = (payload: { name: string; slug: string; parent_id?: number | null }) =>
   postJSON<Category>("/services/categorias", payload);
+export const updateCategory = (id: number, payload: { name: string; slug: string; parent_id: number | null }) =>
+  putJSON<Category>(`/services/categorias/${id}`, payload);
 export const deleteCategory = (id: number) => deleteJSON<{ status: "ok" }>(`/services/categorias/${id}`);
 
 // Services

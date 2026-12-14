@@ -6,8 +6,8 @@ const STATUS_LABELS: Record<string, string> = {
   pending: "Pendiente",
   confirmed: "Confirmada",
   completed: "Completada",
-  cancelled_by_client: "Cancelada por el cliente",
-  cancelled_by_provider: "Cancelada por el proveedor",
+  cancelled_by_client: "Canc. cliente",
+  cancelled_by_provider: "Canc. proveedor",
 };
 
 const money = (n: number) => n.toLocaleString("es-AR", { style: "currency", currency: "ARS" });

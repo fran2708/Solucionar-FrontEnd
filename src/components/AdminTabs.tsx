@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 const TABS = [
   { to: "/admin/users", label: "Usuarios" },
   { to: "/admin/groups", label: "Grupos y acciones" },
+  { to: "/admin/categories", label: "Categorías" },
   { to: "/admin/audit", label: "Auditoría" },
   { to: "/admin/reports", label: "Reportes" },
 ];

@@ -10,7 +10,7 @@
 
 ---
 
-## 📋 Descripción
+## Descripción
 
 **Solucion.ar** es una plataforma marketplace que conecta clientes con proveedores de servicios. Este repositorio contiene el frontend completo, una **Single Page Application (SPA)** desarrollada con React 19 y TypeScript como proyecto final de la carrera de Ingeniería en Sistemas de Información (UAI, 2025).
 
@@ -18,7 +18,7 @@ La app implementa flujos diferenciados para **clientes** que buscan y contratan 
 
 ---
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 ### Para clientes
 - Registro e inicio de sesión
@@ -43,7 +43,7 @@ La app implementa flujos diferenciados para **clientes** que buscan y contratan 
 
 ---
 
-## 🏗️ Arquitectura del proyecto
+## Arquitectura del proyecto
 
 ```
 src/
@@ -81,7 +81,7 @@ src/
 │   ├── MyBookings.tsx
 │   ├── Payment.tsx
 │   ├── ProviderDashboard.tsx
-│   └── admin/            # AdminUsers.tsx, AdminGroups.tsx, AdminAudit.tsx, AdminReports.tsx
+│   └── admin/            # AdminUsers.tsx, AdminGroups.tsx, AdminCategories.tsx, AdminAudit.tsx, AdminReports.tsx
 │
 ├── styles/               # CSS global y por vista
 │
@@ -101,11 +101,11 @@ src/
 | `/my-bookings` | Mis reservas | Login |
 | `/provider` | Dashboard del proveedor | Login |
 | `/payments/new`, `/payments/:id` | Pago | Login |
-| `/admin/users`, `/admin/groups`, `/admin/audit`, `/admin/reports` | Panel de administración: usuarios, grupos, auditoría y reportes | Admin |
+| `/admin/users`, `/admin/groups`, `/admin/categories`, `/admin/audit`, `/admin/reports` | Panel de administración: usuarios, grupos, categorías, auditoría y reportes | Admin |
 
 ---
 
-## ⚙️ Stack Técnico
+## Stack Técnico
 
 | Categoría | Tecnología |
 |---|---|
@@ -121,7 +121,7 @@ src/
 
 ---
 
-## 🚀 Instalación y ejecución local
+## Instalación y ejecución local
 
 ### Prerrequisitos
 
@@ -171,7 +171,7 @@ npm run build
 
 ---
 
-## 🔐 Manejo de autenticación
+## Manejo de autenticación
 
 La app implementa un sistema de autenticación stateless basado en **JWT**:
 
@@ -181,7 +181,7 @@ La app implementa un sistema de autenticación stateless basado en **JWT**:
 
 ---
 
-## 🧹 Calidad de código
+## Calidad de código
 
 Este repositorio usa **ESLint** con las configuraciones recomendadas de JavaScript, typescript-eslint, React Hooks y React Refresh:
 
@@ -194,7 +194,7 @@ La extensión recomendada para VS Code es [ESLint](https://marketplace.visualstu
 
 ---
 
-## 🧪 Tests end-to-end (Playwright)
+## Tests end-to-end (Playwright)
 
 Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 
@@ -205,6 +205,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
 | `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |
+| `categories.spec.ts` | El admin crea y elimina una categoría desde `/admin/categories`; no se elimina una con servicios; un usuario común no puede administrarlas |
 | `security.spec.ts` | Cambio de contraseña, auditoría de login/logout, acceso restringido a auditoría y reportes, y alta, edición y baja de grupos |
 | `reservation-rules.spec.ts` | Reglas de `PATCH /reservations/{id}/status` (404, 403 y 400) y límites de la calificación de reseñas |
 | `reviews.spec.ts` | El cliente reseña una reserva completada; no se puede reseñar una pendiente, reseñar dos veces ni reseñar como proveedor |
@@ -240,14 +241,14 @@ Durante los tests se bloquea cualquier request que no vaya a esos dos servidores
 
 ---
 
-## 🔗 Repositorio Backend
+## Repositorio Backend
 
 La API que consume esta aplicación se encuentra en:
 [Solucionar-BackEnd](https://github.com/fran2708/Solucionar-BackEnd)
 
 ---
 
-## 👤 Autor
+## Autor
 
 **Franco Paladini**
 [GitHub](https://github.com/fran2708)

@@ -25,6 +25,7 @@ import AdminOnly from "./components/AdminOnly";
 import Payment from "./pages/Payment";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminGroups from "./pages/admin/AdminGroups";
+import AdminCategories from "./pages/admin/AdminCategories";
 import AdminAudit from "./pages/admin/AdminAudit";
 import AdminReports from "./pages/admin/AdminReports";
 import { AuthProvider } from "./context/AuthContext";
@@ -56,6 +57,7 @@ const router = createBrowserRouter([
           { index: true, element: <Navigate to="users" replace /> },
           { path: "users", element: <AdminUsers /> },
           { path: "groups", element: <AdminGroups /> },
+          { path: "categories", element: <AdminCategories /> },
           { path: "audit", element: <AdminAudit /> },
           { path: "reports", element: <AdminReports /> },
         ],

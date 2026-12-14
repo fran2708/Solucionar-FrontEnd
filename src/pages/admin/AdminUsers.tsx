@@ -181,8 +181,10 @@ export default function AdminUsers() {
 
           {tempPassword && (
             <div className="alert alert--success" style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 12 }}>
-              Contraseña temporal de {tempPassword.email}: <strong>{tempPassword.password}</strong>. Se muestra una sola vez; el usuario debe cambiarla desde Mi cuenta.
-              <button type="button" className="btn btn--ghost" onClick={() => setTempPassword(null)} style={{ marginLeft: "auto" }}>
+              <span style={{ flex: 1 }}>
+                Contraseña temporal de {tempPassword.email}: <strong>{tempPassword.password}</strong>. Se muestra una sola vez; el usuario debe cambiarla desde Mi cuenta.
+              </span>
+              <button type="button" className="btn btn--ghost" onClick={() => setTempPassword(null)}>
                 Cerrar
               </button>
             </div>

@@ -530,3 +530,11 @@
 	}
 }
 .home { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; color:#0f172a; }
+
+.review-reply {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-left: 3px solid #2563eb;
+  background: #f1f5f9;
+  border-radius: 4px;
+}

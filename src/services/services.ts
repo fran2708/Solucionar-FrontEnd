@@ -66,6 +66,8 @@ export type ReservationReview = {
   rating: number;
   comment?: string | null;
   created_at: string;
+  reply?: string | null;
+  replied_at?: string | null;
 };
 
 export type ReviewSummary = {
@@ -132,6 +134,9 @@ export const createReservationReview = (
   rating,
   comment,
 });
+
+export const replyToReview = (reviewId: number, reply: string) =>
+  postJSON<ReservationReview>(`/reviews/${reviewId}/reply`, { reply });
 
 export const listServiceReviews = (serviceId: number) => getJSON<ReservationReview[]>(`/reviews/service/${serviceId}`);
 export const getReviewSummaries = (serviceIds: number[]) => {

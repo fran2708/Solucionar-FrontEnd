@@ -49,6 +49,12 @@ export default function ReservationReviewControls({ reservation, onReviewSaved }
         </div>
         {review.comment ? <p className="review-comment">{review.comment}</p> : <p className="muted-small">Sin comentario.</p>}
         <p className="muted-small">Creada el {new Date(review.created_at).toLocaleDateString()}</p>
+        {review.reply && (
+          <div className="review-reply">
+            <span className="muted-small">Respuesta del proveedor</span>
+            <p className="review-comment">{review.reply}</p>
+          </div>
+        )}
       </div>
     );
   }

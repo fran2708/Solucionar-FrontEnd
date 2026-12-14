@@ -2,18 +2,26 @@ import { useCallback, useEffect, useState } from "react";
 import AdminTabs from "../../components/AdminTabs";
 import { listAudit, type AuditEntry } from "../../services/audit";
 
+// Valores de un registro como "campo: valor" para la tabla.
+function showValues(v: Record<string, unknown> | null) {
+  if (!v) return "—";
+  return Object.entries(v).map(([k, x]) => `${k}: ${x === null ? "—" : String(x)}`).join(", ");
+}
+
 export default function AdminAudit() {
   const [rows, setRows] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [action, setAction] = useState("");
   const [email, setEmail] = useState("");
+  const [entity, setEntity] = useState("");
+  const [entityId, setEntityId] = useState("");
 
-  const load = useCallback(async (a: string, u: string) => {
+  const load = useCallback(async (a: string, u: string, e = "", id = "") => {
     setLoading(true);
     setError(null);
     try {
-      setRows(await listAudit({ action: a.trim() || undefined, user_email: u.trim() || undefined, limit: 200 }));
+      setRows(await listAudit({ action: a.trim() || undefined, user_email: u.trim() || undefined, entity: e || undefined, entity_id: Number(id) || undefined, limit: 200 }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -29,9 +37,9 @@ export default function AdminAudit() {
         <AdminTabs active="/admin/audit" />
         <div className="card">
           <h2 className="h2">Auditoría</h2>
-          <p className="muted">Inicios y cierres de sesión, cambios de contraseña, reservas y operaciones de administración. Se muestran los últimos 200 eventos.</p>
+          <p className="muted">Inicios y cierres de sesión, cambios de contraseña, operaciones de administración y la trazabilidad completa de servicios y reservas, con los valores anteriores y nuevos. Se muestran los últimos 200 eventos.</p>
           <form
-            onSubmit={(e) => { e.preventDefault(); load(action, email); }}
+            onSubmit={(e) => { e.preventDefault(); load(action, email, entity, entityId); }}
             className="form-row"
             style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "flex-end" }}
           >
@@ -43,6 +51,18 @@ export default function AdminAudit() {
               <label className="label">Email contiene</label>
               <input value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
+            <div>
+              <label className="label">Elemento</label>
+              <select value={entity} onChange={(e) => setEntity(e.target.value)}>
+                <option value="">Todos</option>
+                <option value="servicio">Servicio</option>
+                <option value="reserva">Reserva</option>
+              </select>
+            </div>
+            <div style={{ width: 90 }}>
+              <label className="label">N.°</label>
+              <input type="number" min={1} value={entityId} onChange={(e) => setEntityId(e.target.value)} />
+            </div>
             <button className="btn btn--primary">Filtrar</button>
           </form>
           {error && <div className="alert alert--error" style={{ marginTop: 12 }}>{error}</div>}
@@ -52,7 +72,7 @@ export default function AdminAudit() {
             <div className="services-table-wrapper" style={{ marginTop: 16 }}>
               <table className="services-table">
                 <thead>
-                  <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr>
+                  <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Elemento</th><th>Antes</th><th>Después</th></tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
@@ -61,10 +81,12 @@ export default function AdminAudit() {
                       <td>{new Date(r.created_at + "Z").toLocaleString()}</td>
                       <td>{r.user_email ?? "—"}</td>
                       <td>{r.action}</td>
-                      <td>{r.detail ?? "—"}</td>
+                      <td>{r.entity ? `${r.entity} #${r.entity_id}` : (r.detail ?? "—")}</td>
+                      <td>{showValues(r.old_value)}</td>
+                      <td>{showValues(r.new_value)}</td>
                     </tr>
                   ))}
-                  {rows.length === 0 && <tr><td colSpan={4} className="muted">Sin eventos.</td></tr>}
+                  {rows.length === 0 && <tr><td colSpan={6} className="muted">Sin eventos.</td></tr>}
                 </tbody>
               </table>
             </div>

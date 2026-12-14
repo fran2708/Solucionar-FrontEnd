@@ -63,13 +63,3 @@ export async function updateMyProfile(payload: UserProfileUpdate): Promise<UserP
   }
   return res.json();
 }
-
-export async function getMyHistory() {
-  const token = getToken();
-  if (!token) throw new Error("No token");
-  const res = await fetch(`${BASE_URL}/users/me/history`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}

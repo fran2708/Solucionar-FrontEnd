@@ -65,7 +65,8 @@ export default function ProviderDashboard() {
             </div>
             <div className="card" style={{marginTop:16}}>
               <h3 className="h3">Ingresos</h3>
-              <p>Total: {data?.revenue?.total ?? 0} {data?.revenue?.currency ?? 'ARS'}</p>
+              <p>Total: {(data?.revenue?.total ?? 0).toLocaleString('es-AR', { style: 'currency', currency: data?.revenue?.currency ?? 'ARS' })}</p>
+              <p className="muted-small">Neto de la comisión de la plataforma, sin contar las reservas canceladas.</p>
             </div>
           </>
         )}

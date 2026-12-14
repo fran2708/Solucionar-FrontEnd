@@ -770,11 +770,11 @@ export default function Account() {
                       <p className="muted-small">{providerRatings.count} reseñas recibidas.</p>
                     </div>
                     <div className="provider-dashboard__card">
-                      <h3 className="h3">Ingresos estimados</h3>
+                      <h3 className="h3">Ingresos</h3>
                       <p style={{ fontSize: 32, fontWeight: 700, margin: "12px 0" }}>
-                        {providerRevenue.total.toLocaleString(undefined, { maximumFractionDigits: 2 })} {providerRevenue.currency}
+                        {providerRevenue.total.toLocaleString("es-AR", { style: "currency", currency: providerRevenue.currency })}
                       </p>
-                      <p className="muted-small">Total acumulado en la plataforma.</p>
+                      <p className="muted-small">Neto de la comisión de la plataforma, sin contar las reservas canceladas.</p>
                     </div>
                   </div>
                 </div>

@@ -207,6 +207,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `home.spec.ts` | La home carga |
 | `auth.spec.ts` | Registro, login, logout, credenciales inválidas y rutas protegidas |
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
+| `provider-income.spec.ts` | El panel del proveedor muestra sus ingresos netos y los descuenta si la reserva se cancela |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
 | `admin-users.spec.ts` | El admin edita los datos de un usuario (con auditoría de valores anteriores y nuevos) y restablece su contraseña; validación de email repetido y nombre vacío; solo para administradores |
 | `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |

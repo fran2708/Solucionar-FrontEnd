@@ -1,13 +1,13 @@
 import { Link, useNavigate } from "react-router-dom";
-import { clearToken } from "../services/api";
+import { logout } from "../services/auth";
 import { useAuth } from "../context/AuthContext";
 
 export default function SiteHeader() {
   const nav = useNavigate();
   const { profile, isAdmin, refresh } = useAuth();
 
-  function onLogout() {
-    clearToken();
+  async function onLogout() {
+    await logout();
     refresh();
     nav("/");
   }

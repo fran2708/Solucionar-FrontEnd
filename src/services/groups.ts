@@ -1,4 +1,4 @@
-import { getJSON, postJSON, deleteJSON } from "./api";
+import { getJSON, postJSON, putJSON, deleteJSON } from "./api";
 
 export type ActionPublic = {
   id: number;
@@ -16,12 +16,16 @@ export type GroupPublic = {
 };
 
 export type CreateGroupPayload = { name: string; description?: string };
+export type UpdateGroupPayload = { name?: string; description?: string; active?: boolean };
 export type CreateActionPayload = { name: string; description?: string; modulo: string };
 export type BlockUserPayload = { motivo?: string };
 export type StatusOk = { status: "ok" };
 
 export const listGroups = () => getJSON<GroupPublic[]>("/groups/");
 export const createGroup = (payload: CreateGroupPayload) => postJSON<GroupPublic>("/groups/", payload);
+
+export const updateGroup = (groupId: number, payload: UpdateGroupPayload) => putJSON<GroupPublic>(`/groups/${groupId}`, payload);
+export const deleteGroup = (groupId: number) => deleteJSON<StatusOk>(`/groups/${groupId}`);
 
 export const listActions = () => getJSON<ActionPublic[]>("/groups/actions");
 export const createAction = (payload: CreateActionPayload) => postJSON<ActionPublic>("/groups/actions", payload);

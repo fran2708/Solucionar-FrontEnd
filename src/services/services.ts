@@ -1,4 +1,4 @@
-import { getJSON, postJSON, putJSON, patchJSON } from "./api";
+import { getJSON, postJSON, putJSON, patchJSON, deleteJSON } from "./api";
 
 export type Category = { id: number; name: string; parent_id?: number | null; slug: string };
 export type Service = {
@@ -76,6 +76,9 @@ export type ReviewSummary = {
 
 // Categories
 export const listCategories = () => getJSON<Category[]>("/services/categorias");
+export const createCategory = (payload: { name: string; slug: string; parent_id?: number | null }) =>
+  postJSON<Category>("/services/categorias", payload);
+export const deleteCategory = (id: number) => deleteJSON<{ status: "ok" }>(`/services/categorias/${id}`);
 
 // Services
 export const listServices = (q?: string, categoryId?: number) => {

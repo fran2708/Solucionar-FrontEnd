@@ -26,17 +26,20 @@ La app implementa flujos diferenciados para **clientes** que buscan y contratan 
 - Reserva de servicios con selección de fecha/hora
 - Flujo de pago integrado
 - Historial de reservas y seguimiento de estados
-- Sistema de reseñas y calificaciones
+- Sistema de reseñas y calificaciones, con la respuesta del proveedor
+- Notificaciones dentro de la plataforma (campanita en la cabecera) sobre reservas y reseñas
 
 ### Para proveedores
 - Registro como proveedor o conversión de una cuenta existente en proveedor
 - Creación y edición de publicaciones de servicios
 - Gestión de reservas entrantes (marcar como resuelta o cancelar)
-- Dashboard de actividad y reseñas recibidas
+- Dashboard de actividad y reseñas recibidas, con respuesta a cada reseña
+- Avisos de reservas nuevas, cancelaciones y reseñas en la campanita
 
 ### Para administradores
 - Panel de usuarios: listado, bloqueo/desbloqueo y asignación a grupos
-- Panel de grupos: alta de grupos y acciones, y asignación de acciones a grupos
+- Panel de grupos: alta, edición y baja de grupos, alta de acciones y asignación de acciones a grupos
+- Administración de categorías, auditoría de operaciones y reportes con gráficos
 
 ### Soporte
 - Chat de soporte con [Crisp](https://crisp.chat), opcional (se activa con `VITE_CRISP_WEBSITE_ID`)
@@ -65,6 +68,7 @@ src/
 │
 ├── components/           # Componentes reutilizables
 │   ├── SiteHeader.tsx / SiteFooter.tsx
+│   ├── NotificationBell.tsx  # Campanita de notificaciones en la cabecera
 │   ├── Protected.tsx     # Rutas que requieren login
 │   ├── AdminOnly.tsx     # Rutas que requieren permisos de admin
 │   ├── ReservationList.tsx
@@ -205,6 +209,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
 | `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |
+| `notifications.spec.ts` | Avisos por reserva nueva, resuelta o cancelada, reseña y respuesta; la campanita cuenta, abre y descuenta los avisos; los avisos de un usuario no son accesibles para otro |
 | `review-replies.spec.ts` | El proveedor responde una reseña y el cliente la ve; solo el proveedor del servicio puede responder, una sola vez y con texto |
 | `categories.spec.ts` | El admin crea y elimina una categoría desde `/admin/categories`; no se elimina una con servicios; un usuario común no puede administrarlas |
 | `security.spec.ts` | Cambio de contraseña, auditoría de login/logout, acceso restringido a auditoría y reportes, y alta, edición y baja de grupos |

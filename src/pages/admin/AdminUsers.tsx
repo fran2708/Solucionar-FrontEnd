@@ -1,6 +1,8 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import AdminTabs from "../../components/AdminTabs";
-import { listAllUsers, type AdminUserSummary } from "../../services/adminUsers";
+import { useAuth } from "../../context/AuthContext";
+import { listAllUsers, updateUser, resetUserPassword, type AdminUserSummary } from "../../services/adminUsers";
+import type { DocumentType } from "../../services/user";
 import {
   listGroups,
   addUserToGroup,
@@ -10,13 +12,25 @@ import {
   type GroupPublic,
 } from "../../services/groups";
 
+const DOCUMENT_TYPES: DocumentType[] = ["DNI", "PASAPORTE", "CUIT", "CUIL"];
+
 function friendlyError(message: string): string {
   if (message.startsWith("HTTP 403")) return "No tenés permisos para realizar esta acción.";
   if (message.startsWith("HTTP 404")) return "Este panel depende de un endpoint de backend (GET /users/) que todavía no está disponible.";
   return message;
 }
 
+// Error de una acción sobre un usuario: el backend responde "HTTP <código>: {"detail": ...}"; se muestra el detalle.
+function actionError(message: string): string {
+  if (message.startsWith("HTTP 403")) return friendlyError(message);
+  const m = message.match(/"detail":\s*"([^"]+)"/);
+  if (m) return m[1];
+  if (message.startsWith("HTTP 422")) return "Revisá los datos ingresados.";
+  return message;
+}
+
 export default function AdminUsers() {
+  const { profile } = useAuth();
   const [users, setUsers] = useState<AdminUserSummary[]>([]);
   const [groups, setGroups] = useState<GroupPublic[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,6 +39,10 @@ export default function AdminUsers() {
   const [blockPromptId, setBlockPromptId] = useState<number | null>(null);
   const [blockReason, setBlockReason] = useState("");
   const [expandedUserId, setExpandedUserId] = useState<number | null>(null);
+  const [editId, setEditId] = useState<number | null>(null);
+  const [form, setForm] = useState<AdminUserSummary | null>(null);
+  const [resetPromptId, setResetPromptId] = useState<number | null>(null);
+  const [tempPassword, setTempPassword] = useState<{ email: string; password: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -81,6 +99,44 @@ export default function AdminUsers() {
     }
   };
 
+  const handleSave = async () => {
+    if (!form) return;
+    setBusy(form.id, true);
+    setError(null);
+    try {
+      const saved = await updateUser(form.id, {
+        full_name: form.full_name,
+        email: form.email,
+        phone: form.phone || null,
+        province: form.province || null,
+        city: form.city || null,
+        tipo_documento: form.tipo_documento || null,
+        nro_documento: form.nro_documento || null,
+        fecha_nacimiento: form.fecha_nacimiento || null,
+      });
+      setUsers((prev) => prev.map((u) => (u.id === saved.id ? saved : u)));
+      setEditId(null);
+    } catch (e) {
+      setError(actionError((e as Error).message));
+    } finally {
+      setBusy(form.id, false);
+    }
+  };
+
+  const handleReset = async (user: AdminUserSummary) => {
+    setBusy(user.id, true);
+    setError(null);
+    try {
+      const { temporary_password } = await resetUserPassword(user.id);
+      setTempPassword({ email: user.email, password: temporary_password });
+      setResetPromptId(null);
+    } catch (e) {
+      setError(actionError((e as Error).message));
+    } finally {
+      setBusy(user.id, false);
+    }
+  };
+
   const handleAddGroup = async (userId: number, groupId: number) => {
     setBusy(userId, true);
     setError(null);
@@ -121,7 +177,16 @@ export default function AdminUsers() {
 
         <div className="card">
           <h2 className="h2">Usuarios</h2>
-          <p className="muted">Bloqueá/desbloqueá usuarios y gestioná a qué grupos pertenecen.</p>
+          <p className="muted">Editá los datos de un usuario, restablecé su contraseña, bloqueá o desbloqueá cuentas y gestioná a qué grupos pertenecen.</p>
+
+          {tempPassword && (
+            <div className="alert alert--success" style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 12 }}>
+              Contraseña temporal de {tempPassword.email}: <strong>{tempPassword.password}</strong>. Se muestra una sola vez; el usuario debe cambiarla desde Mi cuenta.
+              <button type="button" className="btn btn--ghost" onClick={() => setTempPassword(null)} style={{ marginLeft: "auto" }}>
+                Cerrar
+              </button>
+            </div>
+          )}
 
           {error && (
             <div className="alert alert--error" style={{ marginTop: 12 }}>
@@ -195,6 +260,19 @@ export default function AdminUsers() {
                                 type="button"
                                 className="btn btn--ghost"
                                 disabled={busy}
+                                onClick={() => { setEditId(editId === u.id ? null : u.id); setForm({ ...u }); }}
+                              >
+                                Editar datos
+                              </button>
+                              {u.id !== profile?.id && (
+                                <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setResetPromptId(u.id)}>
+                                  Restablecer contraseña
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="btn btn--ghost"
+                                disabled={busy}
                                 onClick={() => setExpandedUserId(expandedUserId === u.id ? null : u.id)}
                               >
                                 Gestionar grupos
@@ -202,6 +280,68 @@ export default function AdminUsers() {
                             </div>
                           </td>
                         </tr>
+                        {resetPromptId === u.id && (
+                          <tr>
+                            <td colSpan={6}>
+                              <div style={{ display: "flex", gap: 8, alignItems: "center", padding: "8px 0" }}>
+                                <span style={{ flex: 1 }}>¿Generar una contraseña temporal para {u.email}? La actual dejará de funcionar.</span>
+                                <button type="button" className="btn btn--primary" disabled={busy} onClick={() => handleReset(u)}>
+                                  Confirmar
+                                </button>
+                                <button type="button" className="btn btn--ghost" onClick={() => setResetPromptId(null)}>
+                                  Cancelar
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                        {editId === u.id && form && (
+                          <tr>
+                            <td colSpan={6}>
+                              <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} style={{ padding: "8px 0" }}>
+                                <div className="form-row">
+                                  <label className="label">Nombre completo</label>
+                                  <input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+                                </div>
+                                <div className="form-row">
+                                  <label className="label">Email</label>
+                                  <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                                </div>
+                                <div className="form-row">
+                                  <label className="label">Teléfono</label>
+                                  <input value={form.phone ?? ""} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                                </div>
+                                <div className="form-row">
+                                  <label className="label">Provincia</label>
+                                  <input value={form.province ?? ""} onChange={(e) => setForm({ ...form, province: e.target.value })} />
+                                </div>
+                                <div className="form-row">
+                                  <label className="label">Ciudad</label>
+                                  <input value={form.city ?? ""} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+                                </div>
+                                <div className="form-row">
+                                  <label className="label">Tipo de documento</label>
+                                  <select value={form.tipo_documento ?? ""} onChange={(e) => setForm({ ...form, tipo_documento: (e.target.value || null) as DocumentType | null })}>
+                                    <option value="">Seleccionar…</option>
+                                    {DOCUMENT_TYPES.map((dt) => <option key={dt} value={dt}>{dt}</option>)}
+                                  </select>
+                                </div>
+                                <div className="form-row">
+                                  <label className="label">Número de documento</label>
+                                  <input value={form.nro_documento ?? ""} onChange={(e) => setForm({ ...form, nro_documento: e.target.value })} />
+                                </div>
+                                <div className="form-row">
+                                  <label className="label">Fecha de nacimiento</label>
+                                  <input type="date" value={form.fecha_nacimiento ?? ""} onChange={(e) => setForm({ ...form, fecha_nacimiento: e.target.value })} />
+                                </div>
+                                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                                  <button className="btn btn--primary" disabled={busy}>Guardar cambios</button>
+                                  <button type="button" className="btn btn--ghost" onClick={() => setEditId(null)}>Cancelar</button>
+                                </div>
+                              </form>
+                            </td>
+                          </tr>
+                        )}
                         {blockPromptId === u.id && (
                           <tr>
                             <td colSpan={6}>

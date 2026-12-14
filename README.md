@@ -212,6 +212,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `notifications.spec.ts` | Avisos por reserva nueva, resuelta o cancelada, reseña y respuesta; la campanita cuenta, abre y descuenta los avisos; los avisos de un usuario no son accesibles para otro |
 | `review-replies.spec.ts` | El proveedor responde una reseña y el cliente la ve; solo el proveedor del servicio puede responder, una sola vez y con texto |
 | `categories.spec.ts` | El admin crea y elimina una categoría desde `/admin/categories`; no se elimina una con servicios; un usuario común no puede administrarlas |
+| `audit-trace.spec.ts` | Trazabilidad de la reserva (alta y cambio de estado) y del servicio (alta, cambio de precio y baja) con valores anteriores y nuevos, y su vista filtrada en el panel de auditoría |
 | `security.spec.ts` | Cambio de contraseña, auditoría de login/logout, acceso restringido a auditoría y reportes, y alta, edición y baja de grupos |
 | `reservation-rules.spec.ts` | Reglas de `PATCH /reservations/{id}/status` (404, 403 y 400) y límites de la calificación de reseñas |
 | `reviews.spec.ts` | El cliente reseña una reserva completada; no se puede reseñar una pendiente, reseñar dos veces ni reseñar como proveedor |

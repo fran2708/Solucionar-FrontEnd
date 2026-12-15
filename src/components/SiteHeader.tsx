@@ -23,6 +23,7 @@ export default function SiteHeader() {
         <nav className="qf-nav__links">
           <Link to="/">Inicio</Link>
           <Link to="/services">Servicios</Link>
+          {profile && <Link to="/my-bookings">Mis reservas</Link>}
           {isAdmin && <Link to="/admin">Admin</Link>}
         </nav>
         <div className="qf-nav__cta">

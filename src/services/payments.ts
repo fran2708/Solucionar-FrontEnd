@@ -1,7 +1,7 @@
 import { getJSON, postJSON } from "./api";
 
 export type PaymentGateway = "MERCADOPAGO" | "CREDIT_CARD" | "DEBIT_CARD" | "TRANSFER";
-export type PaymentStatus = "initialized" | "pending" | "completed" | "failed";
+export type PaymentStatus = "initialized" | "pending" | "completed" | "failed" | "cancelled";
 export type TransactionStatus = "approved" | "rejected" | "pending" | "other";
 
 export type PaymentBase = {
@@ -44,6 +44,7 @@ export type InitiateResponse = { payment_id: number; payment_url: string; extern
 export const createPayment = (payload: CreatePaymentPayload) => postJSON<Payment>("/payments/", payload);
 export const initiatePayment = (paymentId: number) => postJSON<InitiateResponse>(`/payments/${paymentId}/initiate`, {});
 export const completePayment = (paymentId: number) => postJSON<Payment>(`/payments/${paymentId}/complete`, {});
+export const cancelPayment = (paymentId: number) => postJSON<Payment>(`/payments/${paymentId}/cancel`, {});
 export const getPayment = (paymentId: number) => getJSON<Payment>(`/payments/${paymentId}`);
 
 export const listMyPayments = () => getJSON<Payment[]>("/payments/my-payments");

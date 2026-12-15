@@ -103,7 +103,7 @@ src/
 | `/services/new`, `/services/:id/edit` | Crear / editar servicio | Login |
 | `/become-provider` | Convertirse en proveedor | Login |
 | `/account` | Cuenta del usuario (perfil, reservas, reseñas y favoritos) | Login |
-| `/my-bookings` | Mis reservas | Login |
+| `/my-bookings` | Mis reservas, y los pagos sin terminar para retomarlos o descartarlos | Login |
 | `/provider` | Dashboard del proveedor | Login |
 | `/payments/new`, `/payments/:id` | Pago | Login |
 | `/admin/users`, `/admin/groups`, `/admin/categories`, `/admin/audit`, `/admin/reports` | Panel de administración: usuarios, grupos, categorías, auditoría y reportes | Admin |
@@ -212,6 +212,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `favorites.spec.ts` | Favoritos: marcar y quitar desde la tarjeta y el detalle (API y pantalla), la lista en Mi cuenta, servicio propio o desactivado, contador del proveedor, y que sin la acción `favoritos:gestionar` no hay corazones ni pestaña (403 en la API) |
 | `provider-income.spec.ts` | El panel del proveedor muestra sus ingresos netos y los descuenta si la reserva se cancela |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
+| `pending-payments.spec.ts` | Un pago sin terminar se retoma desde Mis reservas o se descarta, un pago descartado no se puede pagar, y las reglas del endpoint de descartar |
 | `admin-users.spec.ts` | El admin edita los datos de un usuario (con auditoría de valores anteriores y nuevos) y restablece su contraseña; validación de email repetido y nombre vacío; solo para administradores |
 | `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |
 | `notifications.spec.ts` | Avisos por reserva nueva, resuelta o cancelada, reseña y respuesta; la campanita cuenta, abre y descuenta los avisos; los avisos de un usuario no son accesibles para otro |

@@ -240,6 +240,7 @@ export default function Payment() {
   };
 
   const statusBadgeClass = `status-badge status-badge--${payment.status ?? "default"}`;
+  const cancelled = payment.status === "cancelled";
 
   return (
     <section className="section payment-page">
@@ -274,18 +275,24 @@ export default function Payment() {
           </div>
 
           <div className="payment-actions">
-            <button className="btn btn--primary" onClick={onInitiate} disabled={initiating}>
-              {initiating ? "Abriendo pasarela…" : "Ir a pagar"}
-            </button>
-            <button className="btn" onClick={onSimulateComplete} disabled={completing}>
-              {completing ? "Procesando…" : "Marcar como pagado"}
-            </button>
+            {!cancelled && (
+              <>
+                <button className="btn btn--primary" onClick={onInitiate} disabled={initiating}>
+                  {initiating ? "Abriendo pasarela…" : "Ir a pagar"}
+                </button>
+                <button className="btn" onClick={onSimulateComplete} disabled={completing}>
+                  {completing ? "Procesando…" : "Marcar como pagado"}
+                </button>
+              </>
+            )}
             <button className="btn btn--ghost" onClick={() => nav(-1)}>
               Volver
             </button>
           </div>
           <p className="muted-small payment-footnote">
-            Si cerraste la pasarela antes de tiempo, podés volver a abrirla usando “Ir a pagar”.
+            {cancelled
+              ? "Descartaste este pago, así que ya no se puede pagar. Si todavía querés el servicio, volvé a reservarlo."
+              : "Si cerraste la pasarela antes de tiempo, podés volver a abrirla usando “Ir a pagar”. También podés retomarlo desde “Mis reservas”."}
           </p>
         </div>
       </div>

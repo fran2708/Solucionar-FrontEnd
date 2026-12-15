@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   listCategories,
   listServices,
@@ -37,7 +37,7 @@ export default function Services() {
     if (query) setQ(query);
   }, [location.search]);
 
-  async function search() {
+  const search = useCallback(async () => {
     setLoading(true); setErr(null);
     try {
       const data = await listServices(q || undefined, categoryId);
@@ -47,11 +47,10 @@ export default function Services() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [q, categoryId]);
 
-  useEffect(() => { (async ()=>{ await listServices().then(setItems).catch(()=>{}); })(); }, []);
-  // Trigger search whenever q or categoryId changes, including empty values
-  useEffect(() => { (async ()=>{ await search(); })(); }, [categoryId, q]);
+  // Trigger search on mount and whenever q or categoryId changes, including empty values
+  useEffect(() => { (async ()=>{ await search(); })(); }, [search]);
 
   // Load cover images for current items
   useEffect(() => {

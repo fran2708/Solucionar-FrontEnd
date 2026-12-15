@@ -206,6 +206,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | Archivo | Flujo |
 |---|---|
 | `home.spec.ts` | La home carga |
+| `page-titles.spec.ts` | Título de la pestaña por página (la home y cada sección, incluido el panel de administración) y ícono propio en lugar del de Vite |
 | `auth.spec.ts` | Registro, login, logout, credenciales inválidas y rutas protegidas |
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `favorites.spec.ts` | Favoritos: marcar y quitar desde la tarjeta y el detalle (API y pantalla), la lista en Mi cuenta, servicio propio o desactivado, contador del proveedor, y que sin la acción `favoritos:gestionar` no hay corazones ni pestaña (403 en la API) |

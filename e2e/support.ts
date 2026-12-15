@@ -76,6 +76,22 @@ export async function apiProviderWithService(request: APIRequestContext, title: 
   return { email, serviceId: service.id }
 }
 
+// Pago creado y sin completar: la reserva todavía no existe. Con `initiate` queda en `pending`, como al ir a la pasarela.
+export async function apiPendingPayment(request: APIRequestContext, title: string, initiate = false) {
+  const provider = await apiProviderWithService(request, title)
+  const clientEmail = uniqueEmail('client')
+  await apiRegister(request, clientEmail, 'Cliente E2E')
+  const headers = await bearer(request, clientEmail)
+  const when = new Date(Date.now() + 24 * 60 * 60 * 1000)
+  when.setUTCHours(13, 0, 0, 0) // 10:00 en Argentina, dentro del horario del servicio
+  const payment = await ok<{ id: number }>(await request.post(`${API_URL}/payments/`, {
+    headers,
+    data: { service_id: provider.serviceId, reservation_datetime: when.toISOString(), amount: 1000, gateway: 'MERCADOPAGO' },
+  }))
+  if (initiate) await ok(await request.post(`${API_URL}/payments/${payment.id}/initiate`, { headers }))
+  return { provider, clientEmail, serviceId: provider.serviceId, paymentId: payment.id, headers }
+}
+
 // Reserva pendiente ya pagada (pago simulado), sobre un servicio nuevo, creada por API.
 export async function apiPaidReservation(request: APIRequestContext, title: string) {
   const provider = await apiProviderWithService(request, title)

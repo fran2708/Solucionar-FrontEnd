@@ -37,7 +37,7 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <div className="card form account-card" style={{ marginTop: 24 }}>
+    <div className="card form account-card">
       <h2 className="h2">Cambiar contraseña</h2>
       <form onSubmit={onSubmit} className="account-card__content">
         <div className="form-row">

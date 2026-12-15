@@ -10,7 +10,7 @@ export default function SiteFooter() {
           <div className="label">Compañía</div>
           <ul className="link-list">
             <li><a href="/#como-funciona">Cómo funciona</a></li>
-            <li><a href="/login">Conviértete en proveedor</a></li>
+            <li><a href="/become-provider">Conviértete en proveedor</a></li>
             <li><a href="/terms">Términos y privacidad</a></li>
           </ul>
         </div>

@@ -113,6 +113,42 @@
 	max-width: none;
 	width: 100%;
 }
+/* No global reset: without this, width:100% plus padding pushes cards and fields past their container */
+.account-card,
+.account-card input,
+.account-card select,
+.account-card textarea {
+	box-sizing: border-box;
+}
+/* Profile tab: summary, personal data and password are separate cards, stacked */
+.account-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	width: 100%;
+	min-width: 0;
+}
+.profile-summary {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+}
+.profile-summary__avatar {
+	flex: none;
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	background: var(--primary);
+	color: var(--primary-ink);
+	display: grid;
+	place-items: center;
+	font-size: 24px;
+	font-weight: 800;
+}
+.profile-summary__body { min-width: 0; }
+.profile-summary__name { margin: 0; overflow-wrap: anywhere; }
+.profile-summary__meta { margin: 4px 0 8px; overflow-wrap: anywhere; }
+.profile-summary__roles { display: flex; flex-wrap: wrap; gap: 8px; }
 .services-table-wrapper {
 	margin-top: 16px;
 	overflow-x: auto;

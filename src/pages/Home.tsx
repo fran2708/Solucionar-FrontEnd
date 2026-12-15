@@ -12,7 +12,7 @@ import {
   type ReviewSummary,
   type ReservationReview,
 } from "../services/services";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 
 // Simple carousel without external deps
@@ -26,6 +26,11 @@ export default function Home() {
   const [showcaseReviews, setShowcaseReviews] = useState<DisplayReview[]>([]);
   const [activeReviewIndex, setActiveReviewIndex] = useState(0);
   const nav = useNavigate();
+  // A link to /#como-funciona from another page loads Home before the section exists, so the browser alone cannot scroll to it
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
   const catTrackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -317,7 +322,7 @@ export default function Home() {
       </section>
 
       {/* How it works */}
-      <section className="how-it-works" style={{padding:'4rem 1rem', background:'#fff'}}>
+      <section id="como-funciona" className="how-it-works" style={{padding:'4rem 1rem', background:'#fff'}}>
         <div className="container" style={{maxWidth:1280, margin:'0 auto'}}>
           <h2 style={{textAlign:'center', marginBottom:28, fontSize:30}}>Cómo funciona</h2>
           <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:22}}>

@@ -16,6 +16,7 @@ import {
   type ReservationStatus,
 } from "../services/services";
 import ChangePasswordForm from "../components/ChangePasswordForm";
+import ProfileSummary from "../components/ProfileSummary";
 import ReservationList from "../components/ReservationList";
 import ReservationReviewControls from "../components/ReservationReviewControls";
 import { isReservationFinal } from "../utils/reservations";
@@ -414,6 +415,8 @@ export default function Account() {
         </aside>
         <main className="account-main">
           {activeTab === "profile" && (
+            <div className="account-stack">
+            <ProfileSummary profile={profile} />
             <div className="card form account-card">
               <h2 className="h2">Mi perfil</h2>
               <p className="muted">Gestioná tus datos personales</p>
@@ -476,7 +479,8 @@ export default function Account() {
                   </button>
                 </div>
               </form>
-              <ChangePasswordForm />
+            </div>
+            <ChangePasswordForm />
             </div>
           )}
 

@@ -38,7 +38,6 @@ export default function MyBookings() {
   }, []);
 
   useEffect(() => {
-    document.title = "Mis Reservas";
     let active = true;
     (async () => {
       try {

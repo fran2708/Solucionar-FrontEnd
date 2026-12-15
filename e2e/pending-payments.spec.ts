@@ -20,6 +20,23 @@ test('el cliente deja un pago sin terminar, lo retoma desde Mis reservas y queda
   await expect(page.getByRole('heading', { name: 'Pagos sin terminar' })).toHaveCount(0)
 })
 
+test('Mis reservas y los pagos sin terminar se alcanzan desde el encabezado, sin escribir la URL', async ({ page, request }) => {
+  const title = `Servicio encabezado ${Date.now()}`
+  const p = await apiPendingPayment(request, title)
+
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Mis reservas' })).toHaveCount(0)
+
+  await loginAs(page, request, p.clientEmail)
+  await page.goto('/services')
+  const enlace = page.locator('.qf-nav').getByRole('link', { name: 'Mis reservas' })
+  await expect(enlace).toBeVisible()
+  await enlace.click()
+  await expect(page).toHaveURL(/\/my-bookings$/)
+  await expect(page.getByRole('heading', { name: 'Pagos sin terminar' })).toBeVisible()
+  await expect(page.locator('.reservation-item', { hasText: title })).toContainText('Pago sin terminar')
+})
+
 test('el cliente descarta un pago sin terminar y ya no se puede pagar', async ({ page, request }) => {
   const title = `Servicio descartado ${Date.now()}`
   const p = await apiPendingPayment(request, title)

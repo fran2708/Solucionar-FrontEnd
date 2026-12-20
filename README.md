@@ -214,7 +214,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
 | `pending-payments.spec.ts` | Un pago sin terminar se retoma desde Mis reservas (alcanzable desde el encabezado) o se descarta, un pago descartado no se puede pagar, y las reglas del endpoint de descartar |
 | `admin-users.spec.ts` | El admin edita los datos de un usuario (con auditoría de valores anteriores y nuevos) y restablece su contraseña; validación de email repetido y nombre vacío; solo para administradores |
-| `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos |
+| `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos; crea, renombra y elimina un grupo con diálogos propios |
 | `notifications.spec.ts` | Avisos por reserva nueva, resuelta o cancelada, reseña y respuesta; la campanita cuenta, abre y descuenta los avisos; los avisos de un usuario no son accesibles para otro |
 | `review-replies.spec.ts` | El proveedor responde una reseña y el cliente la ve; solo el proveedor del servicio puede responder, una sola vez y con texto |
 | `categories.spec.ts` | El admin crea, edita y elimina una categoría desde `/admin/categories` (la edición queda en la auditoría con valores anteriores y nuevos; cancelar o guardar sin cambios no modifica nada); no se repite un slug ni se arman ciclos de padres; no se elimina una con servicios; un usuario común no puede administrarlas |

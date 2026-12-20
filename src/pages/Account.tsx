@@ -397,7 +397,7 @@ export default function Account() {
     .sort((a, b) => new Date(b.review.created_at).getTime() - new Date(a.review.created_at).getTime());
 
   return (
-    <section className="section" style={{ padding: "64px 0 0" }}>
+    <section className="section" style={{ padding: "24px 0 0" }}>
       <div className="container account-layout">
         <aside className="card account-sidebar">
           <div className="account-tabs">

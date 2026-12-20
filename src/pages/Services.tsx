@@ -96,13 +96,13 @@ export default function Services() {
       <div className="container">
         <h1 className="h2">Servicios</h1>
         <div className="form-row" style={{gap:8, display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))'}}>
-          <input placeholder="Buscar" value={q} onChange={e=>setQ(e.target.value)} style={{border:'1px solid #e7eaf0', borderRadius:10, padding:'10px 12px'}}/>
-          <select value={categoryId ?? ''} onChange={e=>setCategoryId(e.target.value? Number(e.target.value): undefined)} style={{border:'1px solid #e7eaf0', borderRadius:10, padding:'10px 12px'}}>
+          <input placeholder="Buscar" value={q} onChange={e=>setQ(e.target.value)}/>
+          <select value={categoryId ?? ''} onChange={e=>setCategoryId(e.target.value? Number(e.target.value): undefined)}>
             <option value="">Todas las categorías</option>
             {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <input type="number" placeholder="Precio mínimo" value={priceMin} onChange={e=>setPriceMin(e.target.value)} style={{border:'1px solid #e7eaf0', borderRadius:10, padding:'10px 12px'}}/>
-          <input type="number" placeholder="Precio máximo" value={priceMax} onChange={e=>setPriceMax(e.target.value)} style={{border:'1px solid #e7eaf0', borderRadius:10, padding:'10px 12px'}}/>
+          <input type="number" placeholder="Precio mínimo" value={priceMin} onChange={e=>setPriceMin(e.target.value)}/>
+          <input type="number" placeholder="Precio máximo" value={priceMax} onChange={e=>setPriceMax(e.target.value)}/>
           <label style={{display:'flex', alignItems:'center', gap:8}}>
             <input type="checkbox" checked={onlyAvailable} onChange={e=>setOnlyAvailable(e.target.checked)} />
             Solo disponibles

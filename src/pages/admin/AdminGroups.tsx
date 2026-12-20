@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import AdminTabs from "../../components/AdminTabs";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import {
   listGroups,
   createGroup,
@@ -99,18 +100,16 @@ export default function AdminGroups() {
 
   const reloadGroups = async () => setGroups(await listGroups());
 
-  const handleRename = async (g: GroupPublic) => {
-    const name = window.prompt("Nuevo nombre del grupo", g.name);
-    if (name === null || !name.trim() || name.trim() === g.name) return;
+  const [dialog, setDialog] = useState<{ kind: "rename" | "delete"; group: GroupPublic } | null>(null);
+
+  const handleRename = async (g: GroupPublic, name: string) => {
+    if (!name.trim() || name.trim() === g.name) return;
     await runAction(() => updateGroup(g.id, { name: name.trim() }));
   };
 
   const handleToggleActive = (g: GroupPublic) => runAction(() => updateGroup(g.id, { active: !g.active }));
 
-  const handleDelete = async (g: GroupPublic) => {
-    if (!window.confirm(`¿Eliminar el grupo ${g.name}?`)) return;
-    await runAction(() => deleteGroup(g.id));
-  };
+  const handleDelete = (g: GroupPublic) => runAction(() => deleteGroup(g.id));
 
   const runAction = async (fn: () => Promise<unknown>) => {
     setBusy(true);
@@ -165,7 +164,7 @@ export default function AdminGroups() {
               <h2 className="h2">Grupos</h2>
               <p className="muted">Creá grupos y definí qué acciones tiene cada uno.</p>
 
-              <form onSubmit={handleCreateGroup} className="form-row" style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "flex-end" }}>
+              <form onSubmit={handleCreateGroup} className="filter-bar">
                 <div style={{ flex: 1 }}>
                   <label className="label">Nombre</label>
                   <input value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} required />
@@ -200,7 +199,8 @@ export default function AdminGroups() {
                             </span>
                           </td>
                           <td>{g.actions.length}</td>
-                          <td style={{ textAlign: "right" }}>
+                          <td>
+                            <div className="services-actions" style={{ flexWrap: "wrap" }}>
                             <button
                               type="button"
                               className="btn btn--ghost"
@@ -208,11 +208,12 @@ export default function AdminGroups() {
                             >
                               Gestionar acciones
                             </button>
-                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => handleRename(g)}>Renombrar</button>
+                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setDialog({ kind: "rename", group: g })}>Renombrar</button>
                             <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => handleToggleActive(g)}>
                               {g.active ? "Desactivar" : "Activar"}
                             </button>
-                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => handleDelete(g)}>Eliminar</button>
+                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setDialog({ kind: "delete", group: g })}>Eliminar</button>
+                            </div>
                           </td>
                         </tr>
                         {expandedGroupId === g.id && (
@@ -252,7 +253,7 @@ export default function AdminGroups() {
               <h2 className="h2">Acciones</h2>
               <p className="muted">Cada acción se identifica por módulo y nombre (ej. "usuarios:administrar_permisos").</p>
 
-              <form onSubmit={handleCreateAction} className="form-row" style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "flex-end" }}>
+              <form onSubmit={handleCreateAction} className="filter-bar">
                 <div style={{ flex: 1 }}>
                   <label className="label">Módulo</label>
                   <input value={newActionModulo} onChange={(e) => setNewActionModulo(e.target.value)} required />
@@ -292,6 +293,24 @@ export default function AdminGroups() {
           </>
         )}
       </div>
+      {dialog?.kind === "rename" && (
+        <ConfirmDialog
+          title="Renombrar grupo"
+          inputLabel="Nuevo nombre"
+          initialValue={dialog.group.name}
+          confirmLabel="Guardar"
+          onCancel={() => setDialog(null)}
+          onConfirm={(name) => { const g = dialog.group; setDialog(null); handleRename(g, name); }}
+        />
+      )}
+      {dialog?.kind === "delete" && (
+        <ConfirmDialog
+          title={`¿Eliminar el grupo ${dialog.group.name}?`}
+          confirmLabel="Eliminar"
+          onCancel={() => setDialog(null)}
+          onConfirm={() => { const g = dialog.group; setDialog(null); handleDelete(g); }}
+        />
+      )}
     </section>
   );
 }

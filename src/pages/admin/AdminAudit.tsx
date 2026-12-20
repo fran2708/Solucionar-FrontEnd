@@ -40,8 +40,7 @@ export default function AdminAudit() {
           <p className="muted">Inicios y cierres de sesión, cambios de contraseña, operaciones de administración y la trazabilidad completa de servicios, reservas, usuarios y categorías, con los valores anteriores y nuevos. Se muestran los últimos 200 eventos.</p>
           <form
             onSubmit={(e) => { e.preventDefault(); load(action, email, entity, entityId); }}
-            className="form-row"
-            style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "flex-end" }}
+            className="filter-bar"
           >
             <div style={{ flex: 1 }}>
               <label className="label">Acción (exacta)</label>
@@ -61,7 +60,7 @@ export default function AdminAudit() {
                 <option value="categoria">Categoría</option>
               </select>
             </div>
-            <div>
+            <div className="filter-bar__narrow">
               <label className="label">N.°</label>
               <input type="number" min={1} style={{ width: 80 }} value={entityId} onChange={(e) => setEntityId(e.target.value)} />
             </div>

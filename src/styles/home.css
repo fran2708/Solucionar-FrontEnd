@@ -87,6 +87,7 @@
 	align-items: stretch;
 	width: 100%;
 	max-width: 960px;
+	padding: 0; /* cancel the global main padding so it lines up with the sidebar */
 }
 .account-card {
 	height: 100%;
@@ -162,7 +163,7 @@
 	font-size: 14px;
 	text-transform: uppercase;
 	letter-spacing: 0.03em;
-	color: #94a3b8;
+	color: #64748b;
 	padding: 12px 8px;
 	border-bottom: 1px solid #e2e8f0;
 }

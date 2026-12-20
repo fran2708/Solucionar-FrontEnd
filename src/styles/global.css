@@ -75,6 +75,7 @@ main {
 	padding: 10px 16px;
 	cursor: pointer;
 	font-weight: 700;
+	text-decoration: none;
 	transition: transform .1s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
 }
 .btn:active { transform: translateY(1px); }
@@ -102,15 +103,49 @@ main {
 	padding:28px;
 }
 .form-row { display:grid; gap:8px; margin-bottom:14px; }
-.form input,
-.form select,
-.form textarea {
-	border:1px solid rgba(16,24,40,0.06);
-	border-radius:8px;
-	padding:12px;
+.form-row > .btn,
+.filter-bar > .btn { padding:12px 16px; min-height:46px; font:inherit; font-weight:700; } /* same height as the inputs next to it */
+.form-row > div > .label,
+.filter-bar .label { display:block; margin-bottom:6px; }
+.filter-bar { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:flex-end; }
+.filter-bar > div:not(.filter-bar__narrow) { min-width:160px; }
+.form-row input:not([type=checkbox]):not([type=radio]),
+.form-row select,
+.form-row textarea,
+.filter-bar input,
+.filter-bar select,
+.services-table td > input,
+.services-table td > select {
+	box-sizing:border-box;
+	border:1.5px solid #94a3b8;
+	border-radius:14px;
+	padding:10px 12px;
+	min-height:46px;
 	width:100%;
-	background:transparent;
+	background:#fff;
+	font-weight:500; font-size:15px; line-height:1.4;
+	font-family:inherit;
 }
+.form-row input:focus-visible,
+.form-row select:focus-visible,
+.form-row textarea:focus-visible,
+.filter-bar input:focus-visible,
+.filter-bar select:focus-visible,
+.services-table td > input:focus-visible,
+.services-table td > select:focus-visible {
+	outline:none;
+	border-color:#7b7ff8;
+	box-shadow:0 0 0 3px rgba(123,127,248,0.18);
+}
+.btn:focus-visible,
+.account-tab:focus-visible,
+.back-link:focus-visible,
+.qf-nav__links a:focus-visible { outline:2px solid #4c54ff; outline-offset:2px; }
+.confirm-dialog { border:1px solid var(--border); border-radius:16px; padding:24px; width:min(420px, calc(100vw - 32px)); box-shadow:0 24px 60px rgba(15,23,42,0.25); }
+.confirm-dialog::backdrop { background:rgba(15,23,42,0.45); }
+.confirm-dialog__title { margin:0 0 16px; font-size:18px; }
+.confirm-dialog .form-row { margin-bottom:16px; }
+.confirm-dialog .actions { display:flex; gap:12px; justify-content:flex-end; }
 .form .actions { display:flex; gap:12px; justify-content:flex-end; }
 
 .qf-nav { position:sticky; top:0; background:var(--bg-alt); border-bottom:1px solid rgba(16,24,40,0.06); z-index:50; backdrop-filter:saturate(140%) blur(6px); }

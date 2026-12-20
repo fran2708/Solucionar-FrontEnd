@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import AdminTabs from "../../components/AdminTabs";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import { createCategory, deleteCategory, listCategories, updateCategory, type Category } from "../../services/services";
 
 const slugify = (s: string) =>
@@ -20,6 +21,7 @@ function friendlyError(message: string): string {
 export default function AdminCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [toDelete, setToDelete] = useState<Category | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -80,7 +82,6 @@ export default function AdminCategories() {
   };
 
   const onDelete = async (c: Category) => {
-    if (!window.confirm(`¿Eliminar la categoría ${c.name}?`)) return;
     await run(() => deleteCategory(c.id));
   };
 
@@ -95,7 +96,7 @@ export default function AdminCategories() {
           <h2 className="h2">Categorías</h2>
           <p className="muted">Rubros en los que los proveedores publican servicios. Se pueden editar el nombre, el identificador y la categoría padre. No se elimina una categoría con servicios o subcategorías.</p>
 
-          <form onSubmit={onCreate} className="form-row" style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "flex-end" }}>
+          <form onSubmit={onCreate} className="filter-bar">
             <div style={{ flex: 2 }}>
               <label className="label">Nombre</label>
               <input
@@ -149,7 +150,7 @@ export default function AdminCategories() {
                           <td>{parentName(c.parent_id)}</td>
                           <td style={{ textAlign: "right" }}>
                             <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => startEdit(c)}>Editar</button>{" "}
-                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => onDelete(c)}>Eliminar</button>
+                            <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setToDelete(c)}>Eliminar</button>
                           </td>
                         </>
                       )}
@@ -161,6 +162,14 @@ export default function AdminCategories() {
           )}
         </div>
       </div>
+      {toDelete && (
+        <ConfirmDialog
+          title={`¿Eliminar la categoría ${toDelete.name}?`}
+          confirmLabel="Eliminar"
+          onCancel={() => setToDelete(null)}
+          onConfirm={() => { const c = toDelete; setToDelete(null); onDelete(c); }}
+        />
+      )}
     </section>
   );
 }

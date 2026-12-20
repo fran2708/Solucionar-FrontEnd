@@ -1,7 +1,7 @@
 import { test, expect, uniqueEmail, apiRegister, apiLogin, apiProviderWithService, loginAs } from './support'
 import { ADMIN, API_URL } from './env'
 
-// El formulario entero es un .form-row, así que field() no distingue sus campos: se usan por posición.
+// El formulario de alta es una barra de filtros, así que field() no distingue sus campos: se usan por posición.
 const NOMBRE = 'form input >> nth=0'
 const SLUG = 'form input >> nth=1'
 
@@ -40,8 +40,8 @@ test('el admin crea y elimina una categoría', async ({ page, request }) => {
   const fila = page.getByRole('row', { name: new RegExp(nombre) })
   await expect(fila).toBeVisible()
 
-  page.once('dialog', (d) => d.accept())
   await fila.getByRole('button', { name: 'Eliminar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click()
   await expect(fila).toHaveCount(0)
 })
 

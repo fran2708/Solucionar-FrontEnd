@@ -1,9 +1,9 @@
-import { test, expect, apiPaidReservation, apiSetReservationStatus, apiCreateReview, loginAs, openReservation } from './support'
+import { test, expect, apiPaidReservation, apiResolveReservation, apiCreateReview, loginAs, openReservation } from './support'
 
 test('el cliente reseña una reserva completada y la reseña se ve en su cuenta y en el servicio', async ({ page, request }) => {
   const title = `Servicio E2E ${Date.now()}`
   const r = await apiPaidReservation(request, title)
-  expect((await apiSetReservationStatus(request, r.provider.email, r.reservationId, 'completed')).ok()).toBeTruthy()
+  expect((await apiResolveReservation(request, r.provider.email, r.reservationId)).ok()).toBeTruthy()
   const comment = `Muy buen trabajo ${Date.now()}`
 
   await loginAs(page, request, r.clientEmail)
@@ -57,7 +57,7 @@ test('no se puede reseñar una reserva que no está completada', async ({ page, 
 
 test('el proveedor no puede reseñar la reserva de su cliente', async ({ request }) => {
   const r = await apiPaidReservation(request, `Servicio E2E ${Date.now()}`)
-  expect((await apiSetReservationStatus(request, r.provider.email, r.reservationId, 'completed')).ok()).toBeTruthy()
+  expect((await apiResolveReservation(request, r.provider.email, r.reservationId)).ok()).toBeTruthy()
 
   const res = await apiCreateReview(request, r.provider.email, r.reservationId, 5)
   expect(res.status()).toBe(403)

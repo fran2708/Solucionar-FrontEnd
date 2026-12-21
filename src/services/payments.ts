@@ -1,7 +1,7 @@
 import { getJSON, postJSON } from "./api";
 
 export type PaymentGateway = "MERCADOPAGO" | "CREDIT_CARD" | "DEBIT_CARD" | "TRANSFER";
-export type PaymentStatus = "initialized" | "pending" | "completed" | "failed" | "cancelled";
+export type PaymentStatus = "initialized" | "pending" | "completed" | "failed" | "cancelled" | "refunded";
 export type TransactionStatus = "approved" | "rejected" | "pending" | "other";
 
 export type PaymentBase = {

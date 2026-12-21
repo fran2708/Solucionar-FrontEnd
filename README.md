@@ -211,7 +211,8 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `favorites.spec.ts` | Favoritos: marcar y quitar desde la tarjeta y el detalle (API y pantalla), la lista en Mi cuenta, servicio propio o desactivado, contador del proveedor, y que sin la acción `favoritos:gestionar` no hay corazones ni pestaña (403 en la API) |
 | `provider-income.spec.ts` | El panel del proveedor muestra sus ingresos netos y los descuenta si la reserva se cancela |
-| `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor marca la reserva como resuelta |
+| `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor acepta la reserva y la marca como resuelta |
+| `accept-reject.spec.ts` | El proveedor acepta una reserva pendiente; la rechaza con un motivo opcional que ve el cliente y el pago pasa a devuelto; cancelar una aceptada también devuelve el pago |
 | `pending-payments.spec.ts` | Un pago sin terminar se retoma desde Mis reservas (alcanzable desde el encabezado) o se descarta, un pago descartado no se puede pagar, y las reglas del endpoint de descartar |
 | `admin-users.spec.ts` | El admin edita los datos de un usuario (con auditoría de valores anteriores y nuevos) y restablece su contraseña; validación de email repetido y nombre vacío; solo para administradores |
 | `admin.spec.ts` | Un usuario sin permisos no entra a `/admin`; el admin ve usuarios y grupos; crea, renombra y elimina un grupo con diálogos propios |
@@ -222,9 +223,9 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `footer.spec.ts` | Pie de página legible (enlaces, logo y textos), columnas apiladas en celular, y los enlaces "Cómo funciona" y "Conviértete en proveedor" llevan a su destino |
 | `account-profile.spec.ts` | Resumen del perfil (nombre, email, tipo de cuenta), y que datos personales y cambio de contraseña sean tarjetas separadas que entran en la pantalla en escritorio y celular |
 | `security.spec.ts` | Cambio de contraseña, auditoría de login/logout, acceso restringido a auditoría y reportes, y alta, edición y baja de grupos |
-| `reservation-rules.spec.ts` | Reglas de `PATCH /reservations/{id}/status` (404, 403 y 400) y límites de la calificación de reseñas |
+| `reservation-rules.spec.ts` | Reglas de `PATCH /reservations/{id}/status` (404, 403 y 400; no se completa sin aceptar ni se acepta dos veces) y límites de la calificación de reseñas |
 | `reviews.spec.ts` | El cliente reseña una reserva completada; no se puede reseñar una pendiente, reseñar dos veces ni reseñar como proveedor |
-| `cancellations.spec.ts` | Cliente y proveedor cancelan una reserva pendiente y cada uno ve quién canceló; no se cancela una completada ni una reserva ajena |
+| `cancellations.spec.ts` | El cliente cancela y el proveedor rechaza una reserva pendiente y cada uno ve quién canceló; no se cancela una completada ni una reserva ajena |
 
 ### Requisitos
 

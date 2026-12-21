@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AdminTabs from "../../components/AdminTabs";
 import BarChart from "../../components/BarChart";
+import LineChart from "../../components/LineChart";
 import { getReportSummary, type ReportSummary } from "../../services/reports";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -44,7 +45,7 @@ export default function AdminReports() {
               {data.by_month.length === 0 ? (
                 <p className="muted">Todavía no hay reservas.</p>
               ) : (
-                <BarChart label="Reservas por mes" items={data.by_month.map((m) => ({ label: m.month, count: m.reservations }))} />
+                <LineChart label="Reservas por mes" items={data.by_month.map((m) => ({ label: m.month, count: m.reservations }))} />
               )}
             </div>
 
@@ -95,12 +96,12 @@ export default function AdminReports() {
             <div className="card" style={{ marginBottom: 24 }}>
               <h2 className="h2">Usuarios nuevos por mes</h2>
               {data.new_users_by_month.length === 0 ? <p className="muted">Sin datos.</p> : (
-                <BarChart label="Usuarios nuevos por mes" items={data.new_users_by_month.map((m) => ({ label: m.month, count: m.count }))} />
+                <LineChart label="Usuarios nuevos por mes" items={data.new_users_by_month.map((m) => ({ label: m.month, count: m.count }))} />
               )}
               <h2 className="h2" style={{ marginTop: 16 }}>Proveedores nuevos por mes</h2>
               <p className="muted-small">Se cuenta el mes del primer servicio publicado.</p>
               {data.new_providers_by_month.length === 0 ? <p className="muted">Sin datos.</p> : (
-                <BarChart label="Proveedores nuevos por mes" items={data.new_providers_by_month.map((m) => ({ label: m.month, count: m.count }))} />
+                <LineChart label="Proveedores nuevos por mes" items={data.new_providers_by_month.map((m) => ({ label: m.month, count: m.count }))} />
               )}
             </div>
 

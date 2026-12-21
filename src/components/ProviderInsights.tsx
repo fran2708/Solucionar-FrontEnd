@@ -1,4 +1,4 @@
-import BarChart from "./BarChart";
+import LineChart from "./LineChart";
 
 export type ProviderInsightsData = {
   rates?: { completion: number; cancellation: number };
@@ -31,13 +31,13 @@ export default function ProviderInsights({ data }: { data: ProviderInsightsData 
         <div className="provider-dashboard__card">
           <h3 className="h3">Ingresos por mes</h3>
           {months.length === 0 ? <p className="muted">Todavía no hay datos.</p> : (
-            <BarChart label="Ingresos por mes" format={money} items={months.map((m) => ({ label: m.month, count: m.revenue }))} />
+            <LineChart label="Ingresos por mes" format={money} items={months.map((m) => ({ label: m.month, count: m.revenue }))} />
           )}
         </div>
         <div className="provider-dashboard__card">
           <h3 className="h3">Reservas por mes</h3>
           {months.length === 0 ? <p className="muted">Todavía no hay datos.</p> : (
-            <BarChart label="Reservas por mes" items={months.map((m) => ({ label: m.month, count: m.reservations }))} />
+            <LineChart label="Reservas por mes" items={months.map((m) => ({ label: m.month, count: m.reservations }))} />
           )}
         </div>
       </div>

@@ -66,7 +66,7 @@ src/
 ├── context/
 │   └── AuthContext.tsx   # Estado global de autenticación (perfil, permisos, isAdmin)
 │
-├── components/           # Componentes reutilizables (incluye BarChart.tsx, gráfico SVG sin dependencias)
+├── components/           # Componentes reutilizables (incluye BarChart.tsx y LineChart.tsx, gráficos SVG sin dependencias)
 │   ├── SiteHeader.tsx / SiteFooter.tsx
 │   ├── NotificationBell.tsx  # Campanita de notificaciones en la cabecera
 │   ├── Protected.tsx     # Rutas que requieren login

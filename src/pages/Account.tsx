@@ -268,28 +268,34 @@ export default function Account() {
 
       const busy = Boolean(reservationMutations[reservation.id]);
       const pending = reservation.status === "pending";
+      const canAdvance = hasAction(profile, pending ? "reservas:aceptar" : "reservas:finalizar");
+      const canReject = hasAction(profile, "reservas:rechazar");
       return (
         <>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            disabled={busy}
-            onClick={() => handleReservationStatusChange(reservation.id, pending ? "confirmed" : "completed")}
-          >
-            {busy ? "Actualizando..." : pending ? "Aceptar" : "Marcar resuelta"}
-          </button>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            disabled={busy}
-            onClick={() => setRejecting(reservation.id)}
-          >
-            {busy ? "Actualizando..." : pending ? "Rechazar" : "Cancelar"}
-          </button>
+          {canAdvance && (
+            <button
+              type="button"
+              className="btn btn--ghost"
+              disabled={busy}
+              onClick={() => handleReservationStatusChange(reservation.id, pending ? "confirmed" : "completed")}
+            >
+              {busy ? "Actualizando..." : pending ? "Aceptar" : "Marcar resuelta"}
+            </button>
+          )}
+          {canReject && (
+            <button
+              type="button"
+              className="btn btn--ghost"
+              disabled={busy}
+              onClick={() => setRejecting(reservation.id)}
+            >
+              {busy ? "Actualizando..." : pending ? "Rechazar" : "Cancelar"}
+            </button>
+          )}
         </>
       );
     },
-    [isProvider, reservationMutations, handleReservationStatusChange],
+    [isProvider, profile, reservationMutations, handleReservationStatusChange],
   );
 
   const loadReservations = useCallback(async () => {

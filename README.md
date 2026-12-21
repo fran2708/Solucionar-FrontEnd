@@ -183,7 +183,7 @@ La app implementa un sistema de autenticación stateless basado en **JWT**:
 
 - El access token se guarda en `localStorage` (`access_token`) y se adjunta como `Bearer` en cada request a endpoints protegidos
 - Rutas protegidas mediante el componente `<Protected>`, que redirige a `/login` si no hay token
-- Permisos basados en el modelo de **grupos y acciones** del backend: `AuthContext` expone las acciones del usuario, y `<AdminOnly>` restringe el panel de administración a quienes tienen la acción `usuarios:administrar_permisos`
+- Permisos basados en el modelo de **grupos y acciones** del backend: `AuthContext` expone las acciones del usuario, y `<AdminOnly>` restringe el panel de administración a quienes tienen la acción `admin:acceder`. Cada operación del backend exige su propia acción, y los botones de reservas (Aceptar, Rechazar o Cancelar, Marcar resuelta) y la respuesta a reseñas solo aparecen si el usuario tiene la acción correspondiente
 
 ---
 
@@ -213,6 +213,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `favorites.spec.ts` | Favoritos: marcar y quitar desde la tarjeta y el detalle (API y pantalla), la lista en Mi cuenta, servicio propio o desactivado, contador del proveedor, y que sin la acción `favoritos:gestionar` no hay corazones ni pestaña (403 en la API) |
 | `provider-income.spec.ts` | El panel del proveedor muestra sus ingresos netos y los descuenta si la reserva se cancela |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor acepta la reserva y la marca como resuelta |
+| `atomic-permissions.spec.ts` | Una acción por operación: un grupo con una sola acción de administración solo puede hacer eso (usuarios, auditoría, reportes, grupos), la pantalla de usuarios solo ofrece las operaciones permitidas, y un proveedor con solo `reservas:aceptar` no puede rechazar ni resolver ni ve esos botones |
 | `accept-reject.spec.ts` | El proveedor acepta una reserva pendiente; la rechaza con un motivo opcional que ve el cliente y el pago pasa a devuelto; cancelar una aceptada también devuelve el pago |
 | `pending-payments.spec.ts` | Un pago sin terminar se retoma desde Mis reservas (alcanzable desde el encabezado) o se descarta, un pago descartado no se puede pagar, y las reglas del endpoint de descartar |
 | `admin-users.spec.ts` | El admin edita los datos de un usuario (con auditoría de valores anteriores y nuevos) y restablece su contraseña; validación de email repetido y nombre vacío; solo para administradores |

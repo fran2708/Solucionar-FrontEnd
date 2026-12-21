@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import AdminTabs from "../../components/AdminTabs";
 import { useAuth } from "../../context/AuthContext";
 import { listAllUsers, updateUser, resetUserPassword, type AdminUserSummary } from "../../services/adminUsers";
-import type { DocumentType } from "../../services/user";
+import { hasAction, type DocumentType } from "../../services/user";
 import {
   listGroups,
   addUserToGroup,
@@ -31,6 +31,11 @@ function actionError(message: string): string {
 
 export default function AdminUsers() {
   const { profile } = useAuth();
+  const canBlock = hasAction(profile, "usuarios:bloquear");
+  const canEdit = hasAction(profile, "usuarios:editar");
+  const canReset = hasAction(profile, "usuarios:resetear_clave");
+  const canAssign = hasAction(profile, "grupos:asignar_usuarios");
+  const canListGroups = canAssign || hasAction(profile, "grupos:administrar"); // GET /groups/ needs one of the two
   const [users, setUsers] = useState<AdminUserSummary[]>([]);
   const [groups, setGroups] = useState<GroupPublic[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +53,7 @@ export default function AdminUsers() {
     setLoading(true);
     setError(null);
     try {
-      const [u, g] = await Promise.all([listAllUsers(), listGroups()]);
+      const [u, g] = await Promise.all([listAllUsers(), canListGroups ? listGroups() : Promise.resolve([] as GroupPublic[])]);
       setUsers(u);
       setGroups(g);
     } catch (e) {
@@ -56,7 +61,7 @@ export default function AdminUsers() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canListGroups]);
 
   useEffect(() => {
     load();
@@ -244,7 +249,7 @@ export default function AdminUsers() {
                           </td>
                           <td style={{ textAlign: "right" }}>
                             <div className="services-actions">
-                              {u.is_active ? (
+                              {canBlock && (u.is_active ? (
                                 <button
                                   type="button"
                                   className="btn btn--ghost"
@@ -257,7 +262,8 @@ export default function AdminUsers() {
                                 <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => handleUnblock(u.id)}>
                                   Desbloquear
                                 </button>
-                              )}
+                              ))}
+                              {canEdit && (
                               <button
                                 type="button"
                                 className="btn btn--ghost"
@@ -266,11 +272,13 @@ export default function AdminUsers() {
                               >
                                 Editar datos
                               </button>
-                              {u.id !== profile?.id && (
+                              )}
+                              {canReset && u.id !== profile?.id && (
                                 <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setResetPromptId(u.id)}>
                                   Restablecer contraseña
                                 </button>
                               )}
+                              {canAssign && (
                               <button
                                 type="button"
                                 className="btn btn--ghost"
@@ -279,6 +287,7 @@ export default function AdminUsers() {
                               >
                                 Gestionar grupos
                               </button>
+                              )}
                             </div>
                           </td>
                         </tr>

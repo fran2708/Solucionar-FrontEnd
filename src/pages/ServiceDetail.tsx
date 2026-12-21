@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getService, listServiceImages, listServiceSchedule, listServiceReviews, replyToReview, type ReservationReview } from "../services/services";
 import { getMyProvider } from "../services/auth";
+import { useAuth } from "../context/AuthContext";
+import { hasAction } from "../services/user";
 import FavoriteButton from "../components/FavoriteButton";
 import { useFavorites } from "../utils/useFavorites";
 import type { Service, ServiceImage, ServiceSchedule } from "../services/services";
@@ -42,6 +44,8 @@ export default function ServiceDetail() {
   const [selectedSlot, setSelectedSlot] = useState("");
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [ownsService, setOwnsService] = useState(false);
+  const { profile: viewer } = useAuth();
+  const canReply = hasAction(viewer, "resenas:responder");
   const [reviews, setReviews] = useState<ReservationReview[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [reviewsError, setReviewsError] = useState<string | null>(null);
@@ -442,7 +446,7 @@ export default function ServiceDetail() {
                         <p className="service-review-item__comment">{review.reply}</p>
                       </div>
                     )}
-                    {ownsService && !review.reply && (
+                    {ownsService && canReply && !review.reply && (
                       replyingId === review.id ? (
                         <form className="review-form" onSubmit={(e) => { e.preventDefault(); submitReply(review.id); }}>
                           <textarea

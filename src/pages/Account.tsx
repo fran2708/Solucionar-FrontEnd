@@ -21,6 +21,7 @@ import { REFRESH_EVENT } from "../components/NotificationBell";
 import ProfileSummary from "../components/ProfileSummary";
 import ReservationList from "../components/ReservationList";
 import ReservationReviewControls from "../components/ReservationReviewControls";
+import ProviderInsights, { type ProviderInsightsData } from "../components/ProviderInsights";
 import { isReservationFinal } from "../utils/reservations";
 
 type AccountTab = "profile" | "my-services" | "reservations" | "reviews" | "favorites" | "providers";
@@ -35,7 +36,7 @@ type ProviderDashboardData = {
   };
   ratings: { average: number; count: number };
   revenue: { total: number; currency: string };
-};
+} & ProviderInsightsData;
 
 const DOCUMENT_TYPES: DocumentType[] = ["DNI", "PASAPORTE", "CUIT", "CUIL"];
 
@@ -794,6 +795,7 @@ export default function Account() {
                       />
                     </div>
                   </div>
+                  <ProviderInsights data={providerDashboard} />
                   <div className="provider-panel__section">
                     <div className="provider-panel__section-head">
                       <h3 className="h3">Mis servicios</h3>

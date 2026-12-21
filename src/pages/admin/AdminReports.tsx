@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import AdminTabs from "../../components/AdminTabs";
-import { getReportSummary, type CountItem, type ReportSummary } from "../../services/reports";
+import BarChart from "../../components/BarChart";
+import LineChart from "../../components/LineChart";
+import { getReportSummary, type ReportSummary } from "../../services/reports";
 
 const STATUS_LABELS: Record<string, string> = {
   pending: "Pendiente",
@@ -11,29 +13,8 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const money = (n: number) => n.toLocaleString("es-AR", { style: "currency", currency: "ARS" });
-
-// Gráfico de barras simple en SVG (sin dependencias).
-function BarChart({ items, label }: { items: CountItem[]; label: string }) {
-  const W = 560, H = 220, PAD = 32;
-  const max = Math.max(1, ...items.map((i) => i.count));
-  const slot = (W - PAD * 2) / Math.max(1, items.length);
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ width: "100%", maxWidth: W }}>
-      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="#cbd5e1" />
-      {items.map((it, i) => {
-        const h = ((H - PAD * 2) * it.count) / max;
-        const x = PAD + i * slot + slot * 0.2;
-        return (
-          <g key={it.label}>
-            <rect x={x} y={H - PAD - h} width={slot * 0.6} height={h} rx={3} fill="#2563eb" />
-            <text x={x + slot * 0.3} y={H - PAD - h - 6} textAnchor="middle" fontSize="12" fill="#0f172a">{it.count}</text>
-            <text x={x + slot * 0.3} y={H - PAD + 16} textAnchor="middle" fontSize="11" fill="#475569">{it.label}</text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
+const moneyShort = (n: number) =>
+  n >= 1_000_000 ? `$ ${(n / 1_000_000).toFixed(1).replace(".", ",")} M` : n >= 1_000 ? `$ ${(n / 1_000).toFixed(1).replace(".", ",")} mil` : `$ ${Math.round(n)}`;
 
 export default function AdminReports() {
   const [data, setData] = useState<ReportSummary | null>(null);
@@ -62,11 +43,16 @@ export default function AdminReports() {
             </div>
 
             <div className="card" style={{ marginBottom: 24 }}>
-              <h2 className="h2">Reservas por mes</h2>
+              <h2 className="h2">Reservas y comisiones por mes</h2>
               {data.by_month.length === 0 ? (
                 <p className="muted">Todavía no hay reservas.</p>
               ) : (
-                <BarChart label="Reservas por mes" items={data.by_month.map((m) => ({ label: m.month, count: m.reservations }))} />
+                <LineChart
+                  label="Reservas y comisiones por mes"
+                  name="Reservas"
+                  items={data.by_month.map((m) => ({ label: m.month, count: m.reservations }))}
+                  extra={{ name: "Comisiones", format: moneyShort, items: data.by_month.map((m) => ({ label: m.month, count: m.commission })) }}
+                />
               )}
             </div>
 
@@ -78,7 +64,7 @@ export default function AdminReports() {
               />
             </div>
 
-            <div className="card">
+            <div className="card" style={{ marginBottom: 24 }}>
               <h2 className="h2">Servicios más reservados</h2>
               <div className="services-table-wrapper">
                 <table className="services-table">
@@ -86,6 +72,69 @@ export default function AdminReports() {
                   <tbody>
                     {data.top_services.map((t) => (<tr key={t.label}><td>{t.label}</td><td>{t.count}</td></tr>))}
                     {data.top_services.length === 0 && <tr><td colSpan={2} className="muted">Sin datos.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="card" style={{ marginBottom: 24 }}>
+              <h2 className="h2">Salud de las reservas y los pagos</h2>
+              <div style={{ display: "flex", gap: 32, flexWrap: "wrap", margin: "12px 0" }}>
+                <div><strong>{data.completion_rate}%</strong><div className="muted-small">Reservas completadas</div></div>
+                <div><strong>{data.cancellation_rate}%</strong><div className="muted-small">Reservas canceladas</div></div>
+                <div><strong>{data.payment_conversion}%</strong><div className="muted-small">Pagos iniciados que se cobraron</div></div>
+              </div>
+              <BarChart label="Pagos por situación" items={data.payments_by_bucket} />
+            </div>
+
+            <div className="card" style={{ marginBottom: 24 }}>
+              <h2 className="h2">Categorías con más reservas</h2>
+              <div className="services-table-wrapper">
+                <table className="services-table">
+                  <thead><tr><th>Categoría</th><th>Reservas</th><th>Cobrado</th></tr></thead>
+                  <tbody>
+                    {data.top_categories.map((c) => (<tr key={c.label}><td>{c.label}</td><td>{c.reservations}</td><td>{money(c.revenue)}</td></tr>))}
+                    {data.top_categories.length === 0 && <tr><td colSpan={3} className="muted">Sin datos.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="card" style={{ marginBottom: 24 }}>
+              <h2 className="h2">Usuarios nuevos por mes</h2>
+              {data.new_users_by_month.length === 0 ? <p className="muted">Sin datos.</p> : (
+                <LineChart label="Usuarios nuevos por mes" items={data.new_users_by_month.map((m) => ({ label: m.month, count: m.count }))} />
+              )}
+              <h2 className="h2" style={{ marginTop: 16 }}>Proveedores nuevos por mes</h2>
+              <p className="muted-small">Se cuenta el mes del primer servicio publicado.</p>
+              {data.new_providers_by_month.length === 0 ? <p className="muted">Sin datos.</p> : (
+                <LineChart label="Proveedores nuevos por mes" items={data.new_providers_by_month.map((m) => ({ label: m.month, count: m.count }))} />
+              )}
+            </div>
+
+            <div className="card" style={{ marginBottom: 24 }}>
+              <h2 className="h2">Servicios activos sin reservas: {data.unbooked_services_total}</h2>
+              <p className="muted-small">Se muestran los 10 con más favoritos.</p>
+              <div className="services-table-wrapper">
+                <table className="services-table">
+                  <thead><tr><th>Servicio</th><th>Favoritos</th></tr></thead>
+                  <tbody>
+                    {data.unbooked_services.map((s) => (<tr key={s.label}><td>{s.label}</td><td>{s.count}</td></tr>))}
+                    {data.unbooked_services.length === 0 && <tr><td colSpan={2} className="muted">Todos los servicios tienen reservas.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="card" style={{ marginBottom: 24 }}>
+              <h2 className="h2">Guardados pero nunca reservados: {data.saved_never_booked_total}</h2>
+              <p className="muted-small">Favoritos de servicios activos donde esa persona nunca reservó. Es solo una cuenta, no se muestra quién.</p>
+              <div className="services-table-wrapper">
+                <table className="services-table">
+                  <thead><tr><th>Servicio</th><th>Favoritos sin reserva</th></tr></thead>
+                  <tbody>
+                    {data.saved_never_booked_by_service.map((s) => (<tr key={s.label}><td>{s.label}</td><td>{s.count}</td></tr>))}
+                    {data.saved_never_booked_by_service.length === 0 && <tr><td colSpan={2} className="muted">Sin datos.</td></tr>}
                   </tbody>
                 </table>
               </div>

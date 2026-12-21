@@ -6,7 +6,7 @@ type ProviderDashboardData = {
   provider_id: number;
   totals: { services_published: number; reservations_total: number; reservations_completed: number; favorites_count: number; };
   ratings: { average: number; count: number };
-  revenue: { total: number; currency: string };
+  revenue: { total: number; held?: number; currency: string };
 };
 
 export default function ProviderDashboard() {
@@ -66,7 +66,8 @@ export default function ProviderDashboard() {
             <div className="card" style={{marginTop:16}}>
               <h3 className="h3">Ingresos</h3>
               <p>Total: {(data?.revenue?.total ?? 0).toLocaleString('es-AR', { style: 'currency', currency: data?.revenue?.currency ?? 'ARS' })}</p>
-              <p className="muted-small">Neto de la comisión de la plataforma, sin contar las reservas canceladas.</p>
+              <p>Retenido: {(data?.revenue?.held ?? 0).toLocaleString('es-AR', { style: 'currency', currency: data?.revenue?.currency ?? 'ARS' })}</p>
+              <p className="muted-small">Neto de la comisión de la plataforma. Cuenta el trabajo completado y las reservas aceptadas que canceló el cliente; el dinero de las reservas todavía sin terminar figura como retenido. El retenido es lo pagado por clientes y a la espera de que completes el trabajo.</p>
             </div>
           </>
         )}

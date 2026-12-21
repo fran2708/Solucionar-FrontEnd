@@ -227,7 +227,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `security.spec.ts` | Cambio de contraseña, auditoría de login/logout, acceso restringido a auditoría y reportes, y alta, edición y baja de grupos |
 | `reservation-rules.spec.ts` | Reglas de `PATCH /reservations/{id}/status` (404, 403 y 400; no se completa sin aceptar ni se acepta dos veces) y límites de la calificación de reseñas |
 | `reviews.spec.ts` | El cliente reseña una reserva completada; no se puede reseñar una pendiente, reseñar dos veces ni reseñar como proveedor |
-| `cancellations.spec.ts` | El cliente cancela y el proveedor rechaza una reserva pendiente y cada uno ve quién canceló; no se cancela una completada ni una reserva ajena |
+| `cancellations.spec.ts` | El cliente cancela (con diálogo de confirmación) y el proveedor rechaza una reserva pendiente y cada uno ve quién canceló; si cancela el cliente antes de que el proveedor acepte, el pago se devuelve y se le avisa; si ya estaba aceptada, no se devuelve; no se cancela una completada ni una reserva ajena |
 
 ### Requisitos
 

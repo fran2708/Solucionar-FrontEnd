@@ -1,12 +1,5 @@
-import { test, expect, apiLogin, apiPaidReservation, apiSetReservationStatus, loginAs, openReservation } from './support'
+import { test, expect, apiLogin, apiMyPayments as pagosDelCliente, apiPaidReservation, apiSetReservationStatus, loginAs, openReservation } from './support'
 import { API_URL } from './env'
-
-async function pagosDelCliente(request: Parameters<typeof apiLogin>[0], email: string) {
-  const headers = { Authorization: `Bearer ${await apiLogin(request, email)}` }
-  const res = await request.get(`${API_URL}/payments/my-payments`, { headers })
-  expect(res.ok()).toBeTruthy()
-  return (await res.json()) as { reservation_id: number; status: string }[]
-}
 
 test('el proveedor acepta una reserva pendiente y el cliente la ve confirmada', async ({ page, request }) => {
   const title = `Servicio aceptar ${Date.now()}`

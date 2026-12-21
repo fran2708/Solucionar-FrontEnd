@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AdminTabs from "../../components/AdminTabs";
+import { percent } from "../../utils/format";
 import BarChart from "../../components/BarChart";
 import LineChart from "../../components/LineChart";
 import { getReportSummary, type ReportSummary } from "../../services/reports";
@@ -80,9 +81,9 @@ export default function AdminReports() {
             <div className="card" style={{ marginBottom: 24 }}>
               <h2 className="h2">Salud de las reservas y los pagos</h2>
               <div style={{ display: "flex", gap: 32, flexWrap: "wrap", margin: "12px 0" }}>
-                <div><strong>{data.completion_rate}%</strong><div className="muted-small">Reservas completadas</div></div>
-                <div><strong>{data.cancellation_rate}%</strong><div className="muted-small">Reservas canceladas</div></div>
-                <div><strong>{data.payment_conversion}%</strong><div className="muted-small">Pagos iniciados que se cobraron</div></div>
+                <div><strong>{percent(data.completion_rate)}</strong><div className="muted-small">Reservas completadas</div></div>
+                <div><strong>{percent(data.cancellation_rate)}</strong><div className="muted-small">Reservas canceladas</div></div>
+                <div><strong>{percent(data.payment_conversion)}</strong><div className="muted-small">Pagos iniciados que se cobraron</div></div>
               </div>
               <BarChart label="Pagos por situación" items={data.payments_by_bucket} />
             </div>

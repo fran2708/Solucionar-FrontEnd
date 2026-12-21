@@ -4,7 +4,8 @@ type Series = { name: string; items: ChartItem[]; format?: (n: number) => string
 
 // Gráfico de líneas en SVG (sin dependencias) para series mes a mes: muestra la tendencia.
 // `extra` agrega una segunda línea con su propia escala (por ejemplo, plata junto a cantidades):
-// cada línea llega a lo más alto con su máximo, y los valores van escritos en los puntos.
+// cada línea llega a lo más alto con su máximo, y los valores van escritos en los puntos
+// (la primera a la izquierda del punto y la segunda a la derecha, para que no se pisen).
 export default function LineChart({ items, label, format, name = "", extra }: {
   items: ChartItem[]; label: string; format?: (n: number) => string; name?: string;
   extra?: { name: string; items: ChartItem[]; format?: (n: number) => string };
@@ -14,7 +15,7 @@ export default function LineChart({ items, label, format, name = "", extra }: {
   const series: Series[] = [{ name, items, format, color: "#2563eb" }];
   if (extra) series.push({ ...extra, color: "#f97316" });
   return (
-    <svg viewBox={`0 0 ${W} ${H + (extra ? 20 : 0)}`} role="img" aria-label={label} style={{ width: "100%", maxWidth: W }}>
+    <svg viewBox={`0 0 ${W} ${H + (extra ? 20 : 0)}`} role="img" aria-label={label} style={{ width: "100%", maxWidth: 760 }}>
       <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="#cbd5e1" />
       <line x1={PAD} y1={PAD} x2={W - PAD} y2={PAD} stroke="#e2e8f0" strokeDasharray="4 4" />
       {series.map((s, si) => {
@@ -34,7 +35,15 @@ export default function LineChart({ items, label, format, name = "", extra }: {
             {pts.map((p) => (
               <g key={p.label}>
                 <circle cx={p.x} cy={p.y} r={4} fill={s.color} />
-                <text x={p.x} y={si === 0 ? p.y - 10 : p.y + 18} textAnchor="middle" fontSize="12" fill="#0f172a">{show(p.count)}</text>
+                <text
+                  x={extra ? p.x + (si === 0 ? -7 : 7) : p.x}
+                  y={p.y - 9}
+                  textAnchor={!extra ? "middle" : si === 0 ? "end" : "start"}
+                  fontSize="12"
+                  fill={s.color === "#2563eb" ? "#1e40af" : "#c2410c"}
+                >
+                  {show(p.count)}
+                </text>
               </g>
             ))}
           </g>

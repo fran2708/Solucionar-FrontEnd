@@ -27,14 +27,14 @@ export default function ProviderInsights({ data }: { data: ProviderInsightsData 
           <p className="muted-small">de tus reservas se cancelaron (cliente o proveedor).</p>
         </div>
       </div>
-      <div className="provider-dashboard__split">
-        <div className="provider-dashboard__card">
+      <div className="provider-dashboard__card" style={{ marginTop: 16 }}>
+        <div>
           <h3 className="h3">Ingresos por mes</h3>
           {months.length === 0 ? <p className="muted">Todavía no hay datos.</p> : (
             <LineChart label="Ingresos por mes" format={money} items={months.map((m) => ({ label: m.month, count: m.revenue }))} />
           )}
         </div>
-        <div className="provider-dashboard__card">
+        <div style={{ marginTop: 16 }}>
           <h3 className="h3">Reservas por mes</h3>
           {months.length === 0 ? <p className="muted">Todavía no hay datos.</p> : (
             <LineChart label="Reservas por mes" items={months.map((m) => ({ label: m.month, count: m.reservations }))} />

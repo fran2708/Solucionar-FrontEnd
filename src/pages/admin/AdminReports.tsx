@@ -13,6 +13,8 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const money = (n: number) => n.toLocaleString("es-AR", { style: "currency", currency: "ARS" });
+const moneyShort = (n: number) =>
+  n >= 1_000_000 ? `$ ${(n / 1_000_000).toFixed(1).replace(".", ",")} M` : n >= 1_000 ? `$ ${(n / 1_000).toFixed(1).replace(".", ",")} mil` : `$ ${Math.round(n)}`;
 
 export default function AdminReports() {
   const [data, setData] = useState<ReportSummary | null>(null);
@@ -49,7 +51,7 @@ export default function AdminReports() {
                   label="Reservas y comisiones por mes"
                   name="Reservas"
                   items={data.by_month.map((m) => ({ label: m.month, count: m.reservations }))}
-                  extra={{ name: "Comisiones", format: money, items: data.by_month.map((m) => ({ label: m.month, count: m.commission })) }}
+                  extra={{ name: "Comisiones", format: moneyShort, items: data.by_month.map((m) => ({ label: m.month, count: m.commission })) }}
                 />
               )}
             </div>

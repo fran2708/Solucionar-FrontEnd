@@ -7,7 +7,7 @@ export default function BarChart({ items, label, format }: { items: ChartItem[];
   const slot = (W - PAD * 2) / Math.max(1, items.length);
   const show = format ?? String;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ width: "100%", maxWidth: W }}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ width: "100%", maxWidth: 760 }}>
       <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="#cbd5e1" />
       {items.map((it, i) => {
         const h = ((H - PAD * 2) * it.count) / max;

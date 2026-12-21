@@ -23,6 +23,7 @@ import ProviderDashboard from "./pages/ProviderDashboard";
 import Protected from "./components/Protected";
 import AdminOnly from "./components/AdminOnly";
 import Payment from "./pages/Payment";
+import Terms from "./pages/Terms";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminGroups from "./pages/admin/AdminGroups";
 import AdminCategories from "./pages/admin/AdminCategories";
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
     { index: true, element: <Home /> },
     { path: "login", element: <Login />, handle: { title: "Iniciar sesión" } },
     { path: "register", element: <RegisterUser />, handle: { title: "Crear cuenta" } },
+    { path: "terms", element: <Terms />, handle: { title: "Términos y privacidad" } },
     { path: "register-provider", element: <RegisterProvider />, handle: { title: "Registro de proveedor" } },
   { path: "services", element: <Protected />, children: [ { index: true, element: <Services />, handle: { title: "Servicios" } }, { path: "new", element: <CreateService />, handle: { title: "Publicar servicio" } }, { path: ":id", element: <ServiceDetail />, handle: { title: "Detalle del servicio" } }, { path: ":id/edit", element: <EditService />, handle: { title: "Editar servicio" } } ] },
     { path: "become-provider", element: <Protected />, children: [ { index: true, element: <BecomeProvider />, handle: { title: "Convertirme en proveedor" } } ] },

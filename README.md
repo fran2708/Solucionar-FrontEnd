@@ -101,6 +101,7 @@ src/
 | `/login`, `/register`, `/register-provider` | Login y registro | Público |
 | `/services`, `/services/:id` | Listado y detalle de servicios | Login |
 | `/services/new`, `/services/:id/edit` | Crear / editar servicio | Login |
+| `/terms` | Términos y privacidad (enlazada desde el pie de página) | Público |
 | `/become-provider` | Convertirse en proveedor | Login |
 | `/account` | Cuenta del usuario (perfil, reservas, reseñas y favoritos) | Login |
 | `/my-bookings` | Mis reservas, y los pagos sin terminar para retomarlos o descartarlos | Login |
@@ -220,7 +221,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `review-replies.spec.ts` | El proveedor responde una reseña y el cliente la ve; solo el proveedor del servicio puede responder, una sola vez y con texto |
 | `categories.spec.ts` | El admin crea, edita y elimina una categoría desde `/admin/categories` (la edición queda en la auditoría con valores anteriores y nuevos; cancelar o guardar sin cambios no modifica nada); no se repite un slug ni se arman ciclos de padres; no se elimina una con servicios; un usuario común no puede administrarlas |
 | `audit-trace.spec.ts` | Trazabilidad de la reserva (alta y cambio de estado) y del servicio (alta, cambio de precio y baja) con valores anteriores y nuevos, y su vista filtrada en el panel de auditoría |
-| `footer.spec.ts` | Pie de página legible (enlaces, logo y textos), columnas apiladas en celular, y los enlaces "Cómo funciona" y "Conviértete en proveedor" llevan a su destino |
+| `footer.spec.ts` | Pie de página legible (enlaces, logo y textos), columnas apiladas en celular, y los enlaces "Cómo funciona" y "Conviértete en proveedor" llevan a su destino, y el de "Términos y privacidad" abre su página |
 | `account-profile.spec.ts` | Resumen del perfil (nombre, email, tipo de cuenta), y que datos personales y cambio de contraseña sean tarjetas separadas que entran en la pantalla en escritorio y celular |
 | `security.spec.ts` | Cambio de contraseña, auditoría de login/logout, acceso restringido a auditoría y reportes, y alta, edición y baja de grupos |
 | `reservation-rules.spec.ts` | Reglas de `PATCH /reservations/{id}/status` (404, 403 y 400; no se completa sin aceptar ni se acepta dos veces) y límites de la calificación de reseñas |

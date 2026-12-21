@@ -9,6 +9,7 @@ import {
 } from "../services/notifications";
 
 const POLL_MS = 30_000;
+export const REFRESH_EVENT = "notifications:refresh";
 
 export default function NotificationBell() {
   const nav = useNavigate();
@@ -25,7 +26,12 @@ export default function NotificationBell() {
   useEffect(() => {
     refreshCount();
     const t = window.setInterval(refreshCount, POLL_MS);
-    return () => window.clearInterval(t);
+    // pages dispatch this after an action that notifies the user, so the badge doesn't wait for the poll
+    window.addEventListener(REFRESH_EVENT, refreshCount);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener(REFRESH_EVENT, refreshCount);
+    };
   }, [refreshCount]);
 
   useEffect(() => {

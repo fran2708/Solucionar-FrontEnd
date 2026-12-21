@@ -1,4 +1,4 @@
-import { test, expect, apiPaidReservation, apiResolveReservation, apiSetReservationStatus, loginAs, openReservation } from './support'
+import { test, expect, apiMyPayments, apiPaidReservation, apiResolveReservation, apiSetReservationStatus, loginAs, openReservation } from './support'
 
 test('el cliente cancela una reserva pendiente y el proveedor ya no puede gestionarla', async ({ page, request }) => {
   const title = `Servicio E2E ${Date.now()}`
@@ -8,8 +8,19 @@ test('el cliente cancela una reserva pendiente y el proveedor ya no puede gestio
   const item = await openReservation(page, title)
   await expect(item).toContainText('Pendiente')
   await item.getByRole('button', { name: 'Cancelar' }).click()
+  const dialogo = page.getByRole('dialog')
+  await expect(dialogo).toContainText('se te devolverá el pago')
+  await dialogo.getByRole('button', { name: 'Volver' }).click() // arrepentirse no cancela nada
+  await expect(dialogo).toBeHidden()
+  await expect(item.locator('.chip')).toHaveText('Pendiente')
+  await item.getByRole('button', { name: 'Cancelar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar reserva' }).click()
   await expect(item.locator('.chip')).toHaveText('Cancelada por vos')
   await expect(item.getByRole('button')).toHaveCount(0) // ni cancelar ni reseñar
+  // el cliente cancela antes de que el proveedor acepte: se devuelve el pago y se le avisa
+  expect((await apiMyPayments(request, r.clientEmail)).find((p) => p.reservation_id === r.reservationId)?.status).toBe('refunded')
+  await page.getByRole('button', { name: /^Notificaciones/ }).click()
+  await expect(page.getByRole('button', { name: new RegExp(`Cancelaste tu reserva de .${title}. y se devolvió el pago`) })).toBeVisible()
 
   // El proveedor ve quién canceló desde su punto de vista
   await loginAs(page, request, r.provider.email)
@@ -62,4 +73,23 @@ test('nadie más puede cancelar una reserva ajena', async ({ request }) => {
   // Otro cliente no puede cancelarla como cliente, y otro proveedor no puede cancelarla como proveedor
   expect((await apiSetReservationStatus(request, other.clientEmail, r.reservationId, 'cancelled_by_client')).status()).toBe(403)
   expect((await apiSetReservationStatus(request, other.provider.email, r.reservationId, 'cancelled_by_provider')).status()).toBe(403)
+})
+
+test('el cliente cancela una reserva ya aceptada: se le avisa que no se devuelve el pago y no se devuelve', async ({ page, request }) => {
+  const title = `Servicio cancelar aceptada ${Date.now()}`
+  const r = await apiPaidReservation(request, title)
+  expect((await apiSetReservationStatus(request, r.provider.email, r.reservationId, 'confirmed')).ok()).toBeTruthy()
+
+  await loginAs(page, request, r.clientEmail)
+  const item = await openReservation(page, title)
+  await item.getByRole('button', { name: 'Cancelar' }).click()
+  const dialogo = page.getByRole('dialog')
+  await expect(dialogo).toContainText('no se devuelve el pago')
+  await dialogo.getByRole('button', { name: 'Cancelar reserva' }).click()
+  await expect(item.locator('.chip')).toHaveText('Cancelada por vos')
+  expect((await apiMyPayments(request, r.clientEmail)).find((p) => p.reservation_id === r.reservationId)?.status).toBe('completed')
+  // solo tiene el aviso de que el proveedor aceptó; no hay aviso de devolución
+  await page.getByRole('button', { name: /^Notificaciones/ }).click()
+  await expect(page.getByRole('button', { name: /aceptó tu reserva/ })).toBeVisible()
+  await expect(page.getByText(/Cancelaste tu reserva/)).toHaveCount(0)
 })

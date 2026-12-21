@@ -17,6 +17,7 @@ import {
 } from "../services/services";
 import ChangePasswordForm from "../components/ChangePasswordForm";
 import ConfirmDialog from "../components/ConfirmDialog";
+import { REFRESH_EVENT } from "../components/NotificationBell";
 import ProfileSummary from "../components/ProfileSummary";
 import ReservationList from "../components/ReservationList";
 import ReservationReviewControls from "../components/ReservationReviewControls";
@@ -68,6 +69,7 @@ export default function Account() {
   const [activeTab, setActiveTabState] = useState<AccountTab>(() => getInitialAccountTab());
   const [myServices, setMyServices] = useState<Service[]>([]);
   const [rejecting, setRejecting] = useState<number | null>(null);
+  const [cancelling, setCancelling] = useState<number | null>(null);
   const [reservationsClient, setReservationsClient] = useState<Reservation[]>([]);
   const [reservationsProvider, setReservationsProvider] = useState<Reservation[]>([]);
   const [reservationsLoading, setReservationsLoading] = useState(false);
@@ -216,6 +218,7 @@ export default function Account() {
       try {
         const updated = await updateReservationStatus(reservationId, status, reason);
         applyReservationUpdate(updated);
+        window.dispatchEvent(new Event(REFRESH_EVENT));
       } catch (error) {
         setReservationActionError((error as Error).message);
       } finally {
@@ -238,13 +241,13 @@ export default function Account() {
           type="button"
           className="btn btn--ghost"
           disabled={busy}
-          onClick={() => handleReservationStatusChange(reservation.id, "cancelled_by_client")}
+          onClick={() => setCancelling(reservation.id)}
         >
           {busy ? "Actualizando..." : "Cancelar"}
         </button>
       );
     },
-    [profileId, reservationMutations, handleReservationStatusChange],
+    [profileId, reservationMutations],
   );
 
   const renderClientDetails = useCallback(
@@ -407,6 +410,22 @@ export default function Account() {
 
   return (
     <section className="section" style={{ padding: "24px 0 0" }}>
+      {cancelling !== null && (
+        <ConfirmDialog
+          title="Cancelar reserva"
+          message={reservationsClient.find((r) => r.id === cancelling)?.status === "pending"
+            ? "El proveedor todavía no la aceptó: se te devolverá el pago."
+            : "El proveedor ya la aceptó: si la cancelás, no se devuelve el pago."}
+          confirmLabel="Cancelar reserva"
+          dismissLabel="Volver"
+          onCancel={() => setCancelling(null)}
+          onConfirm={() => {
+            const id = cancelling;
+            setCancelling(null);
+            handleReservationStatusChange(id, "cancelled_by_client");
+          }}
+        />
+      )}
       {rejecting !== null && (
         <ConfirmDialog
           title={reservationsProvider.find((r) => r.id === rejecting)?.status === "pending" ? "Rechazar reserva" : "Cancelar reserva"}

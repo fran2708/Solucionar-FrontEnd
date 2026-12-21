@@ -133,3 +133,9 @@ export async function openReservation(page: Page, title: string) {
   await expect(item).toBeVisible()
   return item
 }
+
+export async function apiMyPayments(request: APIRequestContext, email: string) {
+  const res = await request.get(`${API_URL}/payments/my-payments`, { headers: await bearer(request, email) })
+  expect(res.ok()).toBeTruthy()
+  return (await res.json()) as { reservation_id: number; status: string }[]
+}

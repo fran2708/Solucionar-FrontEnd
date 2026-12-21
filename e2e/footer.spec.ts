@@ -41,3 +41,11 @@ test('Conviértete en proveedor lleva al formulario si hay sesión, y al login s
   await expect(page).toHaveURL(/\/become-provider$/)
   await expect(page).toHaveTitle('Convertirme en proveedor · Solucion.ar')
 })
+
+test('Términos y privacidad abre su página, también sin sesión', async ({ page }) => {
+  await page.goto('/login')
+  await page.locator('.site-footer').getByRole('link', { name: 'Términos y privacidad' }).click()
+  await expect(page).toHaveURL(/\/terms$/)
+  await expect(page).toHaveTitle('Términos y privacidad · Solucion.ar')
+  await expect(page.getByRole('heading', { name: 'Términos y privacidad', level: 1 })).toBeVisible()
+})

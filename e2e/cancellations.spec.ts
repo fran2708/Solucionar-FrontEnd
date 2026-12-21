@@ -1,4 +1,4 @@
-import { test, expect, apiPaidReservation, apiSetReservationStatus, loginAs, openReservation } from './support'
+import { test, expect, apiPaidReservation, apiResolveReservation, apiSetReservationStatus, loginAs, openReservation } from './support'
 
 test('el cliente cancela una reserva pendiente y el proveedor ya no puede gestionarla', async ({ page, request }) => {
   const title = `Servicio E2E ${Date.now()}`
@@ -19,14 +19,15 @@ test('el cliente cancela una reserva pendiente y el proveedor ya no puede gestio
   await expect(incoming.getByRole('button', { name: 'Cancelar' })).toHaveCount(0)
 })
 
-test('el proveedor cancela una reserva pendiente y el cliente la ve cancelada', async ({ page, request }) => {
+test('el proveedor rechaza una reserva pendiente y el cliente la ve cancelada', async ({ page, request }) => {
   const title = `Servicio E2E ${Date.now()}`
   const r = await apiPaidReservation(request, title)
 
   await loginAs(page, request, r.provider.email)
   const incoming = await openReservation(page, title)
   await expect(incoming).toContainText('Pendiente')
-  await incoming.getByRole('button', { name: 'Cancelar' }).click()
+  await incoming.getByRole('button', { name: 'Rechazar' }).click()
+  await page.getByRole('button', { name: 'Confirmar' }).click()
   await expect(incoming.locator('.chip')).toHaveText('Cancelada por vos')
   await expect(incoming.getByRole('button')).toHaveCount(0)
 
@@ -39,7 +40,7 @@ test('el proveedor cancela una reserva pendiente y el cliente la ve cancelada', 
 test('una reserva completada no se puede cancelar', async ({ page, request }) => {
   const title = `Servicio E2E ${Date.now()}`
   const r = await apiPaidReservation(request, title)
-  expect((await apiSetReservationStatus(request, r.provider.email, r.reservationId, 'completed')).ok()).toBeTruthy()
+  expect((await apiResolveReservation(request, r.provider.email, r.reservationId)).ok()).toBeTruthy()
 
   await loginAs(page, request, r.clientEmail)
   const item = await openReservation(page, title)

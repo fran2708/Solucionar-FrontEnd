@@ -12,7 +12,7 @@ async function trace(request: Parameters<typeof apiLogin>[0], entity: string, id
 
 test('la auditoría traza la reserva: alta y cambio de estado con valores anteriores y nuevos', async ({ request }) => {
   const r = await apiPaidReservation(request, `Traza reserva ${Date.now()}`)
-  expect((await apiSetReservationStatus(request, r.provider.email, r.reservationId, 'completed')).ok()).toBeTruthy()
+  expect((await apiSetReservationStatus(request, r.provider.email, r.reservationId, 'confirmed')).ok()).toBeTruthy()
 
   const [alta, cambio] = await trace(request, 'reserva', r.reservationId)
   expect(alta.action).toBe('reservas.crear')
@@ -20,7 +20,7 @@ test('la auditoría traza la reserva: alta y cambio de estado con valores anteri
   expect(alta.new_value).toMatchObject({ status: 'pending', service_id: r.serviceId })
   expect(cambio.action).toBe('reservas.cambiar_estado')
   expect(cambio.old_value).toEqual({ status: 'pending' })
-  expect(cambio.new_value).toEqual({ status: 'completed' })
+  expect(cambio.new_value).toEqual({ status: 'confirmed' })
 })
 
 test('la auditoría traza el servicio: alta, cambio de precio y baja', async ({ page, request }) => {

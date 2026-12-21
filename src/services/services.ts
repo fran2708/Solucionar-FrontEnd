@@ -55,6 +55,7 @@ export type Reservation = {
   notes?: string | null;
   status: ReservationStatus;
   created_at: string;
+  rejection_reason?: string | null;
   review?: ReservationReview | null;
 };
 
@@ -124,8 +125,8 @@ export const bookService = (
 
 export const listMyBookings = () => getJSON<Reservation[]>("/reservations/my-reservations");
 export const listProviderReservations = () => getJSON<Reservation[]>("/reservations/provider-reservations");
-export const updateReservationStatus = (reservationId: number, status: ReservationStatus) =>
-  patchJSON<Reservation>(`/reservations/${reservationId}/status`, { status });
+export const updateReservationStatus = (reservationId: number, status: ReservationStatus, reason?: string) =>
+  patchJSON<Reservation>(`/reservations/${reservationId}/status`, { status, reason: reason || undefined });
 
 export const createReservationReview = (
   reservationId: number,

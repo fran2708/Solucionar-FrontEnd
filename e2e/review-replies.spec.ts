@@ -1,10 +1,10 @@
-import { test, expect, uniqueEmail, apiRegister, apiLogin, apiPaidReservation, apiProviderWithService, apiSetReservationStatus, apiCreateReview, loginAs, openReservation } from './support'
+import { test, expect, uniqueEmail, apiRegister, apiLogin, apiPaidReservation, apiProviderWithService, apiResolveReservation, apiCreateReview, loginAs, openReservation } from './support'
 import { API_URL } from './env'
 
 // Reserva completada con reseña; devuelve lo necesario para responderla.
 async function reseñaCompletada(request: Parameters<typeof apiLogin>[0], title: string) {
   const r = await apiPaidReservation(request, title)
-  expect((await apiSetReservationStatus(request, r.provider.email, r.reservationId, 'completed')).ok()).toBeTruthy()
+  expect((await apiResolveReservation(request, r.provider.email, r.reservationId)).ok()).toBeTruthy()
   expect((await apiCreateReview(request, r.clientEmail, r.reservationId, 4)).status()).toBe(201)
   const reviews = await (await request.get(`${API_URL}/reviews/service/${r.serviceId}`)).json()
   return { ...r, reviewId: reviews[0].id as number }

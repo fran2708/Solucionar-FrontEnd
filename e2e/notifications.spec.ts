@@ -1,4 +1,4 @@
-import { test, expect, apiLogin, apiPaidReservation, apiSetReservationStatus, apiCreateReview, loginAs } from './support'
+import { test, expect, apiLogin, apiPaidReservation, apiResolveReservation, apiSetReservationStatus, apiCreateReview, loginAs } from './support'
 import { API_URL } from './env'
 
 type Req = Parameters<typeof apiLogin>[0]
@@ -21,7 +21,7 @@ test('las reservas y reseñas generan avisos para la otra parte', async ({ reque
   expect(nueva?.read).toBe(false)
 
   // el cliente se entera de que la reserva se resolvió
-  await apiSetReservationStatus(request, r.provider.email, r.reservationId, 'completed')
+  await apiResolveReservation(request, r.provider.email, r.reservationId)
   expect((await avisos(request, r.clientEmail)).some((n) => n.type === 'reserva_estado' && n.message.includes('resuelta'))).toBe(true)
 
   // el proveedor se entera de la reseña; el cliente, de la respuesta

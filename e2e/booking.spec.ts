@@ -50,11 +50,13 @@ test('el cliente reserva y paga, y el proveedor la marca resuelta', async ({ pag
   await expect(page).toHaveURL(/\/my-bookings$/)
   await expect(page.locator('.reservation-item', { hasText: title })).toContainText('Pendiente')
 
-  // Proveedor: ve la reserva recibida y la marca como resuelta
+  // Proveedor: ve la reserva recibida y la acepta y la marca como resuelta
   await loginAs(page, request, provider.email)
   await page.goto('/account')
   await page.getByRole('button', { name: 'Mis reservas' }).click()
   const incoming = page.locator('.reservation-item', { hasText: title })
+  await incoming.getByRole('button', { name: 'Aceptar' }).click()
+  await expect(incoming).toContainText('Confirmada')
   await incoming.getByRole('button', { name: 'Marcar resuelta' }).click()
   await expect(incoming).toContainText('Completada')
 })

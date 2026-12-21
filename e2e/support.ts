@@ -114,6 +114,13 @@ export async function apiSetReservationStatus(request: APIRequestContext, email:
   return request.patch(`${API_URL}/reservations/${reservationId}/status`, { headers: await bearer(request, email), data: { status } })
 }
 
+// El proveedor acepta y resuelve la reserva (completar exige haberla aceptado).
+export async function apiResolveReservation(request: APIRequestContext, providerEmail: string, reservationId: number) {
+  const accepted = await apiSetReservationStatus(request, providerEmail, reservationId, 'confirmed')
+  if (!accepted.ok()) return accepted
+  return apiSetReservationStatus(request, providerEmail, reservationId, 'completed')
+}
+
 export async function apiCreateReview(request: APIRequestContext, email: string, reservationId: number, rating: number) {
   return request.post(`${API_URL}/reviews/`, { headers: await bearer(request, email), data: { reservation_id: reservationId, rating } })
 }

@@ -16,6 +16,7 @@ import {
   type ReservationStatus,
 } from "../services/services";
 import ChangePasswordForm from "../components/ChangePasswordForm";
+import ConfirmDialog from "../components/ConfirmDialog";
 import ProfileSummary from "../components/ProfileSummary";
 import ReservationList from "../components/ReservationList";
 import ReservationReviewControls from "../components/ReservationReviewControls";
@@ -66,6 +67,7 @@ export default function Account() {
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTabState] = useState<AccountTab>(() => getInitialAccountTab());
   const [myServices, setMyServices] = useState<Service[]>([]);
+  const [rejecting, setRejecting] = useState<number | null>(null);
   const [reservationsClient, setReservationsClient] = useState<Reservation[]>([]);
   const [reservationsProvider, setReservationsProvider] = useState<Reservation[]>([]);
   const [reservationsLoading, setReservationsLoading] = useState(false);
@@ -208,11 +210,11 @@ export default function Account() {
   }, []);
 
   const handleReservationStatusChange = useCallback(
-    async (reservationId: number, status: ReservationStatus) => {
+    async (reservationId: number, status: ReservationStatus, reason?: string) => {
       setReservationActionError(null);
       setReservationMutatingFor(reservationId, true);
       try {
-        const updated = await updateReservationStatus(reservationId, status);
+        const updated = await updateReservationStatus(reservationId, status, reason);
         applyReservationUpdate(updated);
       } catch (error) {
         setReservationActionError((error as Error).message);
@@ -265,23 +267,24 @@ export default function Account() {
       if (reservation.status !== "pending" && reservation.status !== "confirmed") return null;
 
       const busy = Boolean(reservationMutations[reservation.id]);
+      const pending = reservation.status === "pending";
       return (
         <>
           <button
             type="button"
             className="btn btn--ghost"
             disabled={busy}
-            onClick={() => handleReservationStatusChange(reservation.id, "completed")}
+            onClick={() => handleReservationStatusChange(reservation.id, pending ? "confirmed" : "completed")}
           >
-            {busy ? "Actualizando..." : "Marcar resuelta"}
+            {busy ? "Actualizando..." : pending ? "Aceptar" : "Marcar resuelta"}
           </button>
           <button
             type="button"
             className="btn btn--ghost"
             disabled={busy}
-            onClick={() => handleReservationStatusChange(reservation.id, "cancelled_by_provider")}
+            onClick={() => setRejecting(reservation.id)}
           >
-            {busy ? "Actualizando..." : "Cancelar"}
+            {busy ? "Actualizando..." : pending ? "Rechazar" : "Cancelar"}
           </button>
         </>
       );
@@ -398,6 +401,20 @@ export default function Account() {
 
   return (
     <section className="section" style={{ padding: "24px 0 0" }}>
+      {rejecting !== null && (
+        <ConfirmDialog
+          title={reservationsProvider.find((r) => r.id === rejecting)?.status === "pending" ? "Rechazar reserva" : "Cancelar reserva"}
+          confirmLabel="Confirmar"
+          initialValue=""
+          inputLabel="Motivo (opcional, lo ve el cliente)"
+          onCancel={() => setRejecting(null)}
+          onConfirm={(reason) => {
+            const id = rejecting;
+            setRejecting(null);
+            handleReservationStatusChange(id, "cancelled_by_provider", reason.trim());
+          }}
+        />
+      )}
       <div className="container account-layout">
         <aside className="card account-sidebar">
           <div className="account-tabs">

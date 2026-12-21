@@ -52,6 +52,12 @@ export default function ReservationList({
                 )}
               </div>
               {res.notes && <p className="muted reservation-notes">Notas: {res.notes}</p>}
+              {res.status === "cancelled_by_provider" && (
+                <p className="muted reservation-notes">
+                  {viewer === "client" ? "El proveedor canceló la reserva y se devolvió el pago." : "Se devolvió el pago al cliente."}
+                  {res.rejection_reason ? ` Motivo: ${res.rejection_reason}` : ""}
+                </p>
+              )}
             </div>
             <div className="reservation-actions">
               <span className={`chip ${meta.chipClass}`}>{meta.label}</span>

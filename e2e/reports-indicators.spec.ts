@@ -63,6 +63,9 @@ test('el admin ve los nuevos indicadores en Reportes', async ({ page, request })
 
   await expect(page.getByRole('heading', { name: 'Salud de las reservas y los pagos' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Pagos por situación' })).toBeVisible()
+  // los porcentajes llevan coma decimal, no punto
+  await expect(page.getByText(/^\d+(,\d)?%$/).first()).toBeVisible()
+  await expect(page.getByText(/^\d+\.\d%$/)).toHaveCount(0)
   await expect(page.getByRole('img', { name: 'Reservas y comisiones por mes' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Categorías con más reservas' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Usuarios nuevos por mes' })).toBeVisible()

@@ -1,4 +1,5 @@
 import LineChart from "./LineChart";
+import { percent } from "../utils/format";
 
 export type ProviderInsightsData = {
   rates?: { completion: number; cancellation: number };
@@ -18,12 +19,12 @@ export default function ProviderInsights({ data }: { data: ProviderInsightsData 
       <div className="provider-dashboard__split">
         <div className="provider-dashboard__card">
           <h3 className="h3">Cumplimiento</h3>
-          <p style={{ fontSize: 32, fontWeight: 700, margin: "12px 0" }}>{data.rates?.completion ?? 0}%</p>
+          <p style={{ fontSize: 32, fontWeight: 700, margin: "12px 0" }}>{percent(data.rates?.completion ?? 0)}</p>
           <p className="muted-small">de tus reservas terminaron completadas.</p>
         </div>
         <div className="provider-dashboard__card">
           <h3 className="h3">Cancelación</h3>
-          <p style={{ fontSize: 32, fontWeight: 700, margin: "12px 0" }}>{data.rates?.cancellation ?? 0}%</p>
+          <p style={{ fontSize: 32, fontWeight: 700, margin: "12px 0" }}>{percent(data.rates?.cancellation ?? 0)}</p>
           <p className="muted-small">de tus reservas se cancelaron (cliente o proveedor).</p>
         </div>
       </div>

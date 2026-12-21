@@ -41,11 +41,16 @@ export default function AdminReports() {
             </div>
 
             <div className="card" style={{ marginBottom: 24 }}>
-              <h2 className="h2">Reservas por mes</h2>
+              <h2 className="h2">Reservas y comisiones por mes</h2>
               {data.by_month.length === 0 ? (
                 <p className="muted">Todavía no hay reservas.</p>
               ) : (
-                <LineChart label="Reservas por mes" items={data.by_month.map((m) => ({ label: m.month, count: m.reservations }))} />
+                <LineChart
+                  label="Reservas y comisiones por mes"
+                  name="Reservas"
+                  items={data.by_month.map((m) => ({ label: m.month, count: m.reservations }))}
+                  extra={{ name: "Comisiones", format: money, items: data.by_month.map((m) => ({ label: m.month, count: m.commission })) }}
+                />
               )}
             </div>
 

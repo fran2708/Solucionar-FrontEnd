@@ -63,6 +63,7 @@ test('el admin ve los nuevos indicadores en Reportes', async ({ page, request })
 
   await expect(page.getByRole('heading', { name: 'Salud de las reservas y los pagos' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Pagos por situación' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Reservas y comisiones por mes' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Categorías con más reservas' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Usuarios nuevos por mes' })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Servicios activos sin reservas: \d+/ })).toBeVisible()

@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     loading,
     error,
-    isAdmin: hasAction(profile, "usuarios:administrar_permisos"),
+    isAdmin: hasAction(profile, "admin:acceder"),
     refresh,
   };
 

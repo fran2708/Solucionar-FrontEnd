@@ -251,7 +251,7 @@ export default function AdminGroups() {
 
             <div className="card">
               <h2 className="h2">Acciones</h2>
-              <p className="muted">Cada acción se identifica por módulo y nombre (ej. "usuarios:administrar_permisos").</p>
+              <p className="muted">Cada acción se identifica por módulo y nombre (ej. "usuarios:bloquear").</p>
 
               <form onSubmit={handleCreateAction} className="filter-bar">
                 <div style={{ flex: 1 }}>

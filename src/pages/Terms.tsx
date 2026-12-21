@@ -19,7 +19,7 @@ export default function Terms() {
           <li>Los pagos son simulados: no se cobra dinero real ni se piden datos de tarjetas reales.</li>
           <li>El pago se registra al reservar.</li>
           <li>Si el proveedor rechaza o cancela la reserva, el pago se marca como devuelto (también de forma simulada).</li>
-          <li>Si cancela el cliente antes de que el proveedor acepte la reserva, el pago también se marca como devuelto. Si ya estaba aceptada, no se devuelve.</li>
+          <li>Si cancela el cliente antes de que el proveedor acepte la reserva, el pago también se marca como devuelto. Si ya estaba aceptada, no se devuelve: el proveedor recibe el importe menos la comisión. El dinero de un pago queda retenido hasta que el trabajo se completa.</li>
         </ul>
 
         <h2>Datos personales</h2>

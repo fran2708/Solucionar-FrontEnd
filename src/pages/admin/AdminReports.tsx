@@ -39,7 +39,7 @@ export default function AdminReports() {
                 <div><strong>{data.total_users}</strong><div className="muted-small">Usuarios</div></div>
                 <div><strong>{data.total_services}</strong><div className="muted-small">Servicios</div></div>
                 <div><strong>{data.total_reservations}</strong><div className="muted-small">Reservas</div></div>
-                <div><strong>{money(data.total_commission)}</strong><div className="muted-small">Comisiones cobradas</div></div>
+                <div><strong>{money(data.total_commission)}</strong><div className="muted-small">Comisiones cobradas (pagos liberados)</div></div>
               </div>
             </div>
 
@@ -92,7 +92,7 @@ export default function AdminReports() {
               <h2 className="h2">Categorías con más reservas</h2>
               <div className="services-table-wrapper">
                 <table className="services-table">
-                  <thead><tr><th>Categoría</th><th>Reservas</th><th>Cobrado</th></tr></thead>
+                  <thead><tr><th>Categoría</th><th>Reservas</th><th>Cobrado (incluye retenido)</th></tr></thead>
                   <tbody>
                     {data.top_categories.map((c) => (<tr key={c.label}><td>{c.label}</td><td>{c.reservations}</td><td>{money(c.revenue)}</td></tr>))}
                     {data.top_categories.length === 0 && <tr><td colSpan={3} className="muted">Sin datos.</td></tr>}

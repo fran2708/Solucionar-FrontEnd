@@ -1,4 +1,4 @@
-import { test, expect, loginAs, apiLogin, apiRegister, uniqueEmail, apiPaidReservation, apiProviderWithService } from './support'
+import { test, expect, loginAs, apiLogin, apiRegister, uniqueEmail, apiPaidReservation, apiProviderWithService, apiResolveReservation } from './support'
 import { ADMIN, API_URL } from './env'
 
 const auth = async (request: Parameters<typeof apiLogin>[0], email: string, password?: string) => ({
@@ -12,7 +12,9 @@ async function apiFavorite(request: Parameters<typeof apiLogin>[0], email: strin
 
 test('el panel del proveedor muestra ingresos y favoritos por servicio, y los guardados sin reservar', async ({ page, request }) => {
   const titulo = `Indicadores E2E ${Date.now()}`
-  const { provider, clientEmail, serviceId } = await apiPaidReservation(request, titulo)
+  const { provider, clientEmail, serviceId, reservationId } = await apiPaidReservation(request, titulo)
+  // el ingreso se libera al completar el trabajo (antes figura como retenido)
+  expect((await apiResolveReservation(request, provider.email, reservationId)).ok()).toBeTruthy()
 
   // El cliente que reservó lo guarda (no cuenta como "sin reservar"); otro lo guarda sin reservar nunca.
   await apiFavorite(request, clientEmail, serviceId)

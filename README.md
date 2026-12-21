@@ -211,7 +211,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `auth.spec.ts` | Registro, login, logout, credenciales inválidas y rutas protegidas |
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `favorites.spec.ts` | Favoritos: marcar y quitar desde la tarjeta y el detalle (API y pantalla), la lista en Mi cuenta, servicio propio o desactivado, contador del proveedor, y que sin la acción `favoritos:gestionar` no hay corazones ni pestaña (403 en la API) |
-| `provider-income.spec.ts` | El panel del proveedor muestra sus ingresos netos y los descuenta si la reserva se cancela |
+| `provider-income.spec.ts` | El pago queda retenido hasta que el proveedor completa el trabajo (ingresos en 0 y monto retenido); si el cliente cancela una reserva aceptada, el proveedor recibe el importe menos la comisión; si se devuelve el pago no hay ingreso ni retenido |
 | `reports-indicators.spec.ts` | Indicadores nuevos: el panel del proveedor (Mi cuenta) muestra ingresos, favoritos y guardados sin reservar por servicio; el dashboard devuelve tasas y desglose; el admin ve los indicadores en Reportes (pagos, categorías, usuarios nuevos, servicios sin reservas, guardados sin reservar) |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor acepta la reserva y la marca como resuelta |
 | `atomic-permissions.spec.ts` | Una acción por operación: un grupo con una sola acción de administración solo puede hacer eso (usuarios, auditoría, reportes, grupos), la pantalla de usuarios solo ofrece las operaciones permitidas, y un proveedor con solo `reservas:aceptar` no puede rechazar ni resolver ni ve esos botones |

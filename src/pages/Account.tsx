@@ -35,7 +35,7 @@ type ProviderDashboardData = {
     favorites_count: number;
   };
   ratings: { average: number; count: number };
-  revenue: { total: number; currency: string };
+  revenue: { total: number; held?: number; currency: string };
 } & ProviderInsightsData;
 
 const DOCUMENT_TYPES: DocumentType[] = ["DNI", "PASAPORTE", "CUIT", "CUIL"];
@@ -391,6 +391,7 @@ export default function Account() {
 
   const providerRevenue = {
     total: providerDashboard?.revenue?.total ?? 0,
+    held: providerDashboard?.revenue?.held ?? 0,
     currency: providerDashboard?.revenue?.currency ?? "ARS",
   };
 
@@ -416,7 +417,7 @@ export default function Account() {
           title="Cancelar reserva"
           message={reservationsClient.find((r) => r.id === cancelling)?.status === "pending"
             ? "El proveedor todavía no la aceptó: se te devolverá el pago."
-            : "El proveedor ya la aceptó: si la cancelás, no se devuelve el pago."}
+            : "El proveedor ya la aceptó: si la cancelás, no se devuelve el pago y el proveedor recibe el importe menos la comisión."}
           confirmLabel="Cancelar reserva"
           dismissLabel="Volver"
           onCancel={() => setCancelling(null)}
@@ -834,7 +835,11 @@ export default function Account() {
                       <p style={{ fontSize: 32, fontWeight: 700, margin: "12px 0" }}>
                         {providerRevenue.total.toLocaleString("es-AR", { style: "currency", currency: providerRevenue.currency })}
                       </p>
-                      <p className="muted-small">Neto de la comisión de la plataforma, sin contar las reservas canceladas.</p>
+                      <p className="muted-small">Neto de la comisión de la plataforma. Cuenta el trabajo completado y las reservas aceptadas que canceló el cliente; el dinero de las reservas todavía sin terminar figura como retenido.</p>
+                      <p style={{ margin: "12px 0 0" }}>
+                        <strong>Retenido: {providerRevenue.held.toLocaleString("es-AR", { style: "currency", currency: providerRevenue.currency })}</strong>
+                      </p>
+                      <p className="muted-small">Pagado por clientes, a la espera de que completes el trabajo.</p>
                     </div>
                   </div>
                 </div>

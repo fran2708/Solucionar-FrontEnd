@@ -66,7 +66,7 @@ src/
 ├── context/
 │   └── AuthContext.tsx   # Estado global de autenticación (perfil, permisos, isAdmin)
 │
-├── components/           # Componentes reutilizables
+├── components/           # Componentes reutilizables (incluye BarChart.tsx, gráfico SVG sin dependencias)
 │   ├── SiteHeader.tsx / SiteFooter.tsx
 │   ├── NotificationBell.tsx  # Campanita de notificaciones en la cabecera
 │   ├── Protected.tsx     # Rutas que requieren login
@@ -212,6 +212,7 @@ Los tests E2E están en `e2e/` y prueban los flujos reales contra el backend:
 | `provider.spec.ts` | Un usuario se hace proveedor y publica un servicio |
 | `favorites.spec.ts` | Favoritos: marcar y quitar desde la tarjeta y el detalle (API y pantalla), la lista en Mi cuenta, servicio propio o desactivado, contador del proveedor, y que sin la acción `favoritos:gestionar` no hay corazones ni pestaña (403 en la API) |
 | `provider-income.spec.ts` | El panel del proveedor muestra sus ingresos netos y los descuenta si la reserva se cancela |
+| `reports-indicators.spec.ts` | Indicadores nuevos: el panel del proveedor (Mi cuenta) muestra ingresos, favoritos y guardados sin reservar por servicio; el dashboard devuelve tasas y desglose; el admin ve los indicadores en Reportes (pagos, categorías, usuarios nuevos, servicios sin reservas, guardados sin reservar) |
 | `booking.spec.ts` | El cliente reserva y paga (gateway simulado) y el proveedor acepta la reserva y la marca como resuelta |
 | `atomic-permissions.spec.ts` | Una acción por operación: un grupo con una sola acción de administración solo puede hacer eso (usuarios, auditoría, reportes, grupos), la pantalla de usuarios solo ofrece las operaciones permitidas, y un proveedor con solo `reservas:aceptar` no puede rechazar ni resolver ni ve esos botones |
 | `accept-reject.spec.ts` | El proveedor acepta una reserva pendiente; la rechaza con un motivo opcional que ve el cliente y el pago pasa a devuelto; cancelar una aceptada también devuelve el pago |
